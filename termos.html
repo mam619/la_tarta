@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Termos e informação legal - La Tarta</title>
+<title>Termos | Terms - La Tarta</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,7 +16,16 @@
   *{box-sizing:border-box;}
   body{margin:0;background:var(--amarelo);color:var(--castanho);font-family:'Inter',Arial,sans-serif;font-weight:300;font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;}
   a{color:inherit;}
-  header{background:var(--castanho);padding:0 clamp(20px,4vw,48px);height:76px;display:flex;align-items:center;}
+  header{background:var(--castanho);padding:0 clamp(20px,4vw,48px);height:76px;display:flex;align-items:center;justify-content:space-between;}
+  .lang-switch{display:flex;align-items:center;gap:6px;color:var(--amarelo);font-family:'Inter',Arial,sans-serif;font-size:0.85rem;letter-spacing:1px;}
+  .lang-switch span{opacity:0.5;}
+  .lang-switch button{background:none;border:0;padding:4px 2px;color:var(--amarelo);font:inherit;letter-spacing:inherit;cursor:pointer;opacity:0.55;font-weight:300;}
+  .lang-switch button:hover{opacity:0.9;}
+  .lang-switch button[aria-pressed="true"]{opacity:1;font-weight:500;}
+  [data-lang]{display:none;}
+  html[lang=pt] [data-lang=pt], html[lang=en] [data-lang=en]{display:block;}
+  footer [data-lang]{display:none;}
+  html[lang=pt] footer [data-lang=pt], html[lang=en] footer [data-lang=en]{display:inline;}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;}
   .brand svg{width:48px;height:48px;}
   .brand span{font-family:'Archivo',Arial,sans-serif;font-weight:800;font-size:1.35rem;color:var(--amarelo);}
@@ -42,9 +51,10 @@
     <svg viewBox="0 0 1096 1096" aria-hidden="true"><circle cx="548" cy="548" r="540" fill="#FEEDA7"/><path d="M551 387 L425 684 Q548 736 672 686 Z" fill="#6E3A1F"/></svg>
     <span>La Tarta</span>
   </a>
+  <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-set="en" lang="en">EN</button><span aria-hidden="true">|</span><button type="button" data-set="pt" lang="pt">PT</button></div>
 </header>
 <main>
-<h1>Termos e informação legal</h1>
+<div data-lang="pt"><h1>Termos e informação legal</h1>
 <p class="updated">Última atualização: 3 de dezembro de 2026</p>
 <nav class="toc"><a href="#info">Informação legal</a><a href="#termos">Termos e condições de venda</a><a href="#ingredientes">Ingredientes e alergénios</a><a href="#litigios">Reclamações e litígios</a></nav>
 
@@ -62,7 +72,7 @@
 <p><strong>3. Preços.</strong> Os preços estão em euros e são os indicados no site no momento da encomenda. IVA: regime de isenção, artigo 53.º do Código do IVA.</p>
 <p><strong>4. Encomendas.</strong> As encomendas são feitas no site, com escolha do tamanho, da data e do intervalo de levantamento. O prazo limite é às 18:00 de dois dias antes da data escolhida. A capacidade diária é limitada e só são mostradas as datas disponíveis. A encomenda fica confirmada com o pagamento e o envio de um email de confirmação.</p>
 <p><strong>5. Pagamento.</strong> O pagamento é feito online, no momento da encomenda, através da Stripe. Não guardamos dados de cartão.</p>
-<p><strong>6. Levantamento.</strong> As tartes são levantadas em Alcântara, Lisboa, de quarta a domingo, no intervalo de uma hora escolhido na encomenda. A morada exata é enviada no email de confirmação. Se não puder levantar a tarte no intervalo escolhido, contacte-nos. Por se tratar de um produto perecível, uma tarte não levantada por motivo do cliente não é reembolsada.</p>
+<p><strong>6. Levantamento.</strong> As tartes são levantadas na Rua das Fontainhas, 24, em Alcântara, Lisboa, de quarta a domingo, no intervalo de uma hora escolhido na encomenda. Se não puder levantar a tarte no intervalo escolhido, contacte-nos. Por se tratar de um produto perecível, uma tarte não levantada por motivo do cliente não é reembolsada.</p>
 <p><strong>7. Conservação.</strong> Manter refrigerado entre 0 e 5 °C e consumir até à data indicada no rótulo. Retirar do frio cerca de 30 minutos antes de servir.</p>
 <p><strong>8. Cancelamento e alterações.</strong> Pode cancelar ou alterar a encomenda sem custos até às 18:00 de dois dias antes da data de levantamento, por email ou WhatsApp. Depois desse prazo a tarte já está em produção e não é possível cancelar nem reembolsar.</p>
 <p><strong>9. Direito de livre resolução.</strong> Nos termos do artigo 17.º, n.º 1, alíneas c) e d) do Decreto-Lei n.º 24/2014, não existe direito de livre resolução (devolução em 14 dias), porque as tartes são feitas por encomenda e são bens perecíveis.</p>
@@ -77,13 +87,48 @@
 <h2 id="litigios">Reclamações e litígios</h2>
 <p>Pode apresentar reclamação no <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Livro de Reclamações Eletrónico</a> ou por email.</p>
 <p>Em caso de litígio, o consumidor pode recorrer ao Centro de Arbitragem de Conflitos de Consumo de Lisboa (<a href="https://www.centroarbitragemlisboa.pt" target="_blank" rel="noopener">www.centroarbitragemlisboa.pt</a>). Mais informação no Portal do Consumidor (<a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener">www.consumidor.gov.pt</a>).</p>
-
+</div>
+<div data-lang="en"><h1>Terms &amp; legal information</h1>
+<p class="updated">Last updated: 3 December 2026</p>
+<nav class="toc"><a href="#info-en">Legal information</a><a href="#terms-en">Terms of sale</a><a href="#ingredients-en">Ingredients &amp; allergens</a><a href="#disputes-en">Complaints &amp; disputes</a></nav>
+<h2 id="info-en">Legal information</h2>
+<div class="box">
+<p><strong>La Tarta</strong> is a brand of Maria Adriana Murteira Martins, sole trader (empresária em nome individual), tax number (NIF) 264152220, address Rua João de Oliveira Miguens 76, 1350-187 Lisboa, Portugal.</p>
+<p>Email: <a href="mailto:latarta.lisboa@gmail.com">latarta.lisboa@gmail.com</a> · WhatsApp: <a href="https://wa.me/351931498512">+351 931 498 512</a></p>
+<p>Type 3 industrial establishment (Sistema da Indústria Responsável), CAE 10712 – Pastry.</p>
+<p>VAT: exempt under article 53 of the Portuguese VAT Code.</p>
+</div>
+<h2 id="terms-en">Terms of sale</h2>
+<p><strong>1. Who we are.</strong> latartalisboa.com is operated by Maria Adriana Murteira Martins, sole trader (empresária em nome individual), tax number (NIF) 264152220, address Rua João de Oliveira Miguens 76, 1350-187 Lisboa, Portugal ("La Tarta").</p>
+<p><strong>2. Product.</strong> We sell whole baked Basque-style cheesecakes, made to order, in two sizes: S (about 1.15 kg, serves about 6) and L (about 2.3 kg, serves about 12). Each cake is handmade, so appearance and weight may vary slightly.</p>
+<p><strong>3. Prices.</strong> Prices are in euros and are those shown on the site when you order. VAT: exempt under article 53 of the Portuguese VAT Code.</p>
+<p><strong>4. Orders.</strong> Orders are placed on the site, choosing size, date and pickup slot. The deadline is 18:00 two days before the chosen date. Daily capacity is limited and only available dates are shown. Your order is confirmed once paid and a confirmation email is sent.</p>
+<p><strong>5. Payment.</strong> Payment is made online when you order, through Stripe. We do not store card details.</p>
+<p><strong>6. Pickup.</strong> Cakes are collected at Rua das Fontainhas, 24, in Alcântara, Lisboa, Wednesday to Sunday, in the one-hour slot chosen when ordering. If you cannot collect in your slot, please contact us. As the product is perishable, cakes not collected for reasons on the customer's side are not refunded.</p>
+<p><strong>7. Storage.</strong> Keep refrigerated at 0–5 °C and eat by the date on the label. Take out of the fridge about 30 minutes before serving.</p>
+<p><strong>8. Cancellations and changes.</strong> You can cancel or change your order free of charge until 18:00 two days before the pickup date, by email or WhatsApp. After that the cake is already in production and cannot be cancelled or refunded.</p>
+<p><strong>9. Right of withdrawal.</strong> Under article 17(1)(c) and (d) of Decree-Law 24/2014, there is no right of withdrawal (14-day return), as the cakes are made to order and are perishable.</p>
+<p><strong>10. Faulty product.</strong> If the cake does not match your order or has a quality problem, contact us on the same day, with a photo, at latarta.lisboa@gmail.com. We will replace the cake or refund the amount paid.</p>
+<p><strong>11. Cancellation by us.</strong> If we cannot fulfil an order for reasons on our side, we will let you know as soon as possible and refund the full amount within 14 days.</p>
+<p><strong>12. Governing law.</strong> These terms are governed by Portuguese law. In case of discrepancy, the Portuguese version prevails.</p>
+<h2 id="ingredients-en">Ingredients &amp; allergens</h2>
+<p><strong>Ingredients:</strong> cream cheese spread (<strong>milk</strong>, pasteurised <strong>cream</strong>, lactic cultures, salt), cream (<strong>milk</strong>), <strong>egg</strong>, sugar, <strong>wheat</strong> flour.</p>
+<p><strong>Allergens:</strong> milk, egg, gluten (wheat).</p>
+<h2 id="disputes-en">Complaints &amp; disputes</h2>
+<p>You can file a complaint in the <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Electronic Complaints Book (Livro de Reclamações)</a> or by email.</p>
+<p>In case of a dispute, consumers may use the Lisbon Consumer Arbitration Centre (<a href="https://www.centroarbitragemlisboa.pt" target="_blank" rel="noopener">www.centroarbitragemlisboa.pt</a>). More information at the Consumer Portal (<a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener">www.consumidor.gov.pt</a>).</p>
+</div>
 </main>
 <footer>
-  <a href="termos.html">Termos e informação legal</a>
-  <a href="privacidade.html">Privacidade</a>
-  <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Livro de Reclamações</a>
-  <a href="index.html">Voltar ao site</a>
+  <span data-lang="pt"><a href="termos.html">Termos e informação legal</a><a href="privacidade.html">Privacidade</a><a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Livro de Reclamações</a><a href="index.html">Voltar ao site</a></span>
+  <span data-lang="en"><a href="termos.html">Terms &amp; legal information</a><a href="privacidade.html">Privacy</a><a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Complaints Book</a><a href="index.html">Back to site</a></span>
 </footer>
+<script>
+  var LANG_KEY='latarta_lang';
+  function setLang(l){document.documentElement.lang=l;document.querySelectorAll('#langSwitch button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-set')===l?'true':'false');});try{localStorage.setItem(LANG_KEY,l);}catch(e){}}
+  var start='pt';try{start=localStorage.getItem(LANG_KEY)||((navigator.language||'').toLowerCase().indexOf('pt')===0?'pt':'en');}catch(e){}
+  setLang(start);
+  document.querySelectorAll('#langSwitch button').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-set'));});});
+</script>
 </body>
 </html>

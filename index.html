@@ -71,6 +71,12 @@
     transition:border-color .15s ease;
   }
   .site-nav a:hover{border-color:var(--amarelo);}
+  .lang-switch{margin-left:clamp(12px,2vw,28px);display:flex;align-items:center;gap:6px;color:var(--amarelo);font-family:'Inter',Arial,sans-serif;font-size:0.85rem;letter-spacing:1px;}
+  .lang-switch span{opacity:0.5;}
+  .lang-switch button{background:none;border:0;padding:4px 2px;color:var(--amarelo);font:inherit;letter-spacing:inherit;cursor:pointer;opacity:0.55;font-weight:300;}
+  .lang-switch button:hover{opacity:0.9;}
+  .lang-switch button[aria-pressed="true"]{opacity:1;font-weight:500;}
+  .site-header .site-nav{margin-left:auto;}
   .nav-toggle{
     display:none; background:none; border:0; cursor:pointer;
     width:40px; height:40px; padding:0; position:relative;
@@ -97,6 +103,7 @@
     .site-nav.open{max-height:280px;}
     .site-nav a{width:100%; padding:16px clamp(20px,4vw,48px); border-bottom:1px solid rgba(254,237,167,0.15);}
     .nav-toggle{display:block;}
+    .lang-switch{margin-left:auto; margin-right:10px;}
   }
 
   /* hero / scroll video */
@@ -292,11 +299,12 @@
     <span class="brand-name">La Tarta</span>
   </a>
   <nav class="site-nav" id="siteNav">
-    <a href="#menu">Menu</a>
-    <a href="#delivery">Delivery</a>
-    <a href="#story">Story</a>
-    <a href="#contact">Contact</a>
+    <a href="#menu" data-i18n="nav_menu">Menu</a>
+    <a href="#delivery" data-i18n="nav_delivery">Delivery</a>
+    <a href="#story" data-i18n="nav_story">Story</a>
+    <a href="#contact" data-i18n="nav_contact">Contact</a>
   </nav>
+  <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-set="en" lang="en">EN</button><span aria-hidden="true">|</span><button type="button" data-set="pt" lang="pt">PT</button></div>
   <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
 </header>
 
@@ -309,11 +317,11 @@
     <div class="hero-overlay" id="heroOverlay">
       <svg class="hero-badge" viewBox="0 0 1096 1096" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="548" cy="548" r="540" fill="#FEEDA7"/><path d="M551 387 L425 684 Q548 736 672 686 Z" fill="#6E3A1F"/></svg>
       <h1 class="hero-name">La Tarta</h1>
-      <p class="hero-label">Basque cheesecake, made in Lisboa</p>
-      <p class="hero-sub">Group dinner this weekend? Order La Tarta today.</p>
+      <p class="hero-label" data-i18n="hero_label">Basque cheesecake, made in Lisboa</p>
+      <p class="hero-sub" data-i18n="hero_sub">Group dinner this weekend? Order La Tarta today.</p>
     </div>
     <div class="hero-cue" id="heroCue">
-      <span>SCROLL</span>
+      <span data-i18n="scroll">SCROLL</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </div>
   </div>
@@ -323,27 +331,27 @@
   <section id="menu" class="section menu">
     <div class="menu-intro">
       <div class="menu-intro-text">
-        <h2>The cheesecake</h2>
-        <p class="section-lead">One recipe, done properly - baked hot and fast until the top burns dark and the centre stays loose. It is not gluten nor lactose free.</p>
-        <p class="menu-ingredients"><strong>Ingredients:</strong> cream cheese (milk, cream, lactic cultures, salt), cream (milk), egg, sugar, wheat flour. <strong>Allergens:</strong> milk, egg, gluten (wheat). Keep refrigerated (0–5 °C).</p>
+        <h2 data-i18n="menu_h">The cheesecake</h2>
+        <p class="section-lead" data-i18n="menu_lead">One recipe, done properly - baked hot and fast until the top burns dark and the centre stays loose. It is not gluten nor lactose free.</p>
+        <p class="menu-ingredients" data-i18n="ingredients"><strong>Ingredients:</strong> cream cheese (milk, cream, lactic cultures, salt), cream (milk), egg, sugar, wheat flour. <strong>Allergens:</strong> milk, egg, gluten (wheat). Keep refrigerated (0–5 °C).</p>
       </div>
       <img class="menu-photo" src="cheesecake-hero.jpeg" width="1024" height="1536" alt="A slice of La Tarta Basque cheesecake with a dark burnt top on a pale blue plate, a spoonful taken from the creamy centre">
     </div>
     <div class="menu-grid">
       <div class="menu-item">
-        <h3>Size S</h3>
-        <p class="menu-desc">Around 1.15kg - for a 6 pax party.</p>
+        <h3 data-i18n="size_s">Size S</h3>
+        <p class="menu-desc" data-i18n="size_s_d">Around 1.15kg - for a 6 pax party.</p>
         <p class="menu-price">€24</p>
       </div>
       <div class="menu-item">
-        <h3>Size L</h3>
-        <p class="menu-desc">Around 2.3kg - for a 12 pax party.</p>
+        <h3 data-i18n="size_l">Size L</h3>
+        <p class="menu-desc" data-i18n="size_l_d">Around 2.3kg - for a 12 pax party.</p>
         <p class="menu-price">€36</p>
       </div>
     </div>
     <div class="menu-cta">
-      <a href="order.html" class="btn-primary">Order La Tarta</a>
-      <p class="delivery-note">Order by 18:00, two days before pickup.</p>
+      <a href="order.html" class="btn-primary" data-i18n="order_btn">Order La Tarta</a>
+      <p class="delivery-note" data-i18n="order_note">Order by 18:00, two days before pickup.</p>
     </div>
   </section>
 
@@ -374,19 +382,19 @@
             <svg class="ig-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.2L6 21V3z"/></svg>
           </div>
           <p class="ig-likes">Liked by <strong>joana_lx</strong> and <strong>214 others</strong></p>
-          <p class="ig-caption"><strong>latarta_lisboa</strong> Never show up empty-handed again. Order La Tarta today.</p>
+          <p class="ig-caption" data-i18n="ig_caption"><strong>latarta_lisboa</strong> Never show up empty-handed again. Order La Tarta today.</p>
         </div>
       </div>
       <div class="delivery-content">
-        <h2>Getting it to you</h2>
+        <h2 data-i18n="del_h">Getting it to you</h2>
         <div class="delivery-grid">
           <div class="delivery-card">
-            <h3>Pickup in Alcântara</h3>
-            <p>Wednesday to Sunday, in a one-hour slot you choose when you order. The exact address is sent with your order confirmation.</p>
+            <h3 data-i18n="pickup_h">Pickup in Alcântara</h3>
+            <p data-i18n="pickup_p">Rua das Fontainhas, 24. Wednesday to Sunday, in a one-hour slot you choose when you order.</p>
           </div>
           <div class="delivery-card">
-            <h3>Rest of Lisboa</h3>
-            <p class="delivery-icon-line"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-5a2 2 0 012-1h6l4 4h2a2 2 0 012 2v3h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>Delivery across Lisboa is coming soon.</p>
+            <h3 data-i18n="rest_h">Rest of Lisboa</h3>
+            <p class="delivery-icon-line"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-5a2 2 0 012-1h6l4 4h2a2 2 0 012 2v3h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg><span data-i18n="rest_p">Delivery across Lisboa is coming soon.</span></p>
           </div>
         </div>
       </div>
@@ -396,9 +404,9 @@
   <section id="story" class="section story">
     <div class="story-grid">
       <div class="story-text">
-        <h2>From San Sebastián to Lisboa</h2>
-        <p>Basque cheesecake was born at La Viña, a small bar in the old town of San Sebastián, on Spain's Basque coast - a city wrapped around La Concha, the shell-shaped bay that gave the cake its nickname.</p>
-        <p>No crust, no water bath, no restraint: the tin goes in hot and comes out dark, cracked on top and barely set in the middle. La Tarta bakes that same cake in Lisboa, in small batches, for people who want the real thing.</p>
+        <h2 data-i18n="story_h">From San Sebastián to Lisboa</h2>
+        <p data-i18n="story_p1">Basque cheesecake was born at La Viña, a small bar in the old town of San Sebastián, on Spain's Basque coast - a city wrapped around La Concha, the shell-shaped bay that gave the cake its nickname.</p>
+        <p data-i18n="story_p2">No crust, no water bath, no restraint: the tin goes in hot and comes out dark, cracked on top and barely set in the middle. La Tarta bakes that same cake in Lisboa, in small batches, for people who want the real thing.</p>
       </div>
       <svg class="story-shell" viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M255,110 Q300,78 355,80 Q415,76 462,84 Q498,94 514,133 Q524,174 507,224 Q492,272 472,308 Q452,342 422,366 L400,380 L372,376 Q330,368 298,352 Q268,332 260,290 Q253,220 255,150 Q255,130 255,110 Z"
@@ -416,8 +424,8 @@
   </section>
 
   <section id="contact" class="section contact">
-    <h2>Say hello</h2>
-    <p>Follow along on Instagram or reach out on WhatsApp with any questions.</p>
+    <h2 data-i18n="contact_h">Say hello</h2>
+    <p data-i18n="contact_p">Follow along on Instagram or reach out on WhatsApp with any questions.</p>
     <div class="contact-links">
       <a href="https://instagram.com/latarta_lisboa" target="_blank" rel="noopener">Instagram - @latarta_lisboa</a>
       <a href="https://wa.me/351931498512">WhatsApp</a>
@@ -428,15 +436,36 @@
 <footer>
   <svg class="footer-mark" viewBox="0 0 1096 1096" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="548" cy="548" r="540" fill="#C4D6DF"/><path d="M551 387 L425 684 Q548 736 672 686 Z" fill="#6E3A1F"/></svg>
   <nav class="footer-links" aria-label="Legal">
-    <a href="termos.html">Termos e informação legal</a>
-    <a href="privacidade.html">Privacidade</a>
-    <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Livro de Reclamações</a>
+    <a href="termos.html" data-i18n="f_terms">Terms &amp; legal information</a>
+    <a href="privacidade.html" data-i18n="f_privacy">Privacy</a>
+    <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" data-i18n="f_complaints">Complaints Book (Livro de Reclamações)</a>
     <a href="mailto:latarta.lisboa@gmail.com">latarta.lisboa@gmail.com</a>
   </nav>
-  <p>© 2026 La Tarta. Basque cheesecake, baked in Lisboa.</p>
+  <p data-i18n="copy">© 2026 La Tarta. Basque cheesecake, baked in Lisboa.</p>
 </footer>
 
 <script>
+  // language switch EN / PT (choice remembered; default follows browser language)
+  var I18N_PT = {"nav_menu": "Menu", "nav_delivery": "Levantamento", "nav_story": "História", "nav_contact": "Contactos", "hero_label": "Cheesecake basco, feito em Lisboa", "hero_sub": "Jantar de grupo este fim de semana? Encomenda já a tua La Tarta.", "scroll": "DESLIZA", "menu_h": "O cheesecake", "menu_lead": "Uma só receita, bem feita: cozida a alta temperatura e depressa, até o topo ficar bem tostado e o centro cremoso. Contém glúten e lactose.", "ingredients": "<strong>Ingredientes:</strong> preparado de queijo para barrar (leite, nata, fermentos lácteos, sal), natas (leite), ovo, açúcar, farinha de trigo. <strong>Alergénios:</strong> leite, ovo, glúten (trigo). Manter refrigerado (0–5 °C).", "size_s": "Tamanho S", "size_s_d": "Cerca de 1,15 kg, para 6 pessoas.", "size_l": "Tamanho L", "size_l_d": "Cerca de 2,3 kg, para 12 pessoas.", "order_btn": "Encomendar La Tarta", "order_note": "Encomenda até às 18:00, dois dias antes do levantamento.", "ig_caption": "<strong>latarta_lisboa</strong> Nunca mais chegues de mãos a abanar. Encomenda já a tua La Tarta.", "del_h": "Como receber", "pickup_h": "Levantamento em Alcântara", "pickup_p": "Rua das Fontainhas, 24. De quarta a domingo, num intervalo de uma hora escolhido na encomenda.", "rest_h": "Resto de Lisboa", "rest_p": "Entregas em Lisboa em breve.", "story_h": "De San Sebastián a Lisboa", "story_p1": "O cheesecake basco nasceu no La Viña, um pequeno bar na parte antiga de San Sebastián, na costa basca de Espanha, uma cidade abraçada pela La Concha, a baía em forma de concha.", "story_p2": "Sem base, sem banho-maria, sem contenção: a forma entra no forno bem quente e sai escura, estalada por cima e mal firme no meio. A La Tarta faz esse mesmo cheesecake em Lisboa, em pequenas quantidades, para quem quer o verdadeiro.", "contact_h": "Fala connosco", "contact_p": "Segue-nos no Instagram ou fala connosco por WhatsApp se tiveres alguma dúvida.", "f_terms": "Termos e informação legal", "f_privacy": "Privacidade", "f_complaints": "Livro de Reclamações", "copy": "© 2026 La Tarta. Cheesecake basco, feito em Lisboa."};
+  var LANG_KEY = 'latarta_lang';
+  var i18nEls = document.querySelectorAll('[data-i18n]');
+  i18nEls.forEach(function(el){ el.setAttribute('data-en', el.innerHTML); });
+  function setLang(lang){
+    document.documentElement.lang = lang;
+    i18nEls.forEach(function(el){
+      var k = el.getAttribute('data-i18n');
+      el.innerHTML = (lang === 'pt' && I18N_PT[k]) ? I18N_PT[k] : el.getAttribute('data-en');
+    });
+    document.querySelectorAll('#langSwitch button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-set')===lang ? 'true':'false'); });
+    try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
+  }
+  var startLang = 'en';
+  try{ startLang = localStorage.getItem(LANG_KEY) || ((navigator.language||'').toLowerCase().indexOf('pt')===0 ? 'pt' : 'en'); }catch(e){}
+  setLang(startLang);
+  document.querySelectorAll('#langSwitch button').forEach(function(b){
+    b.addEventListener('click', function(){ setLang(b.getAttribute('data-set')); });
+  });
+
   // mobile nav toggle
   var navToggle = document.getElementById('navToggle');
   var siteNav = document.getElementById('siteNav');
