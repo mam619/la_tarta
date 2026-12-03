@@ -277,6 +277,11 @@
     color:var(--cream-soft); font-size:0.85rem;
   }
   .footer-mark{width:56px; height:56px; margin-bottom:16px;}
+  .footer-links{display:flex; flex-wrap:wrap; justify-content:center; gap:10px 28px; margin:4px 0 14px;}
+  .footer-links a{color:var(--cream); text-decoration:none; font-size:0.9rem; font-weight:300;}
+  .footer-links a:hover{text-decoration:underline;}
+  .menu-ingredients{font-size:0.9rem; color:var(--muted); max-width:60ch; margin-top:14px; font-weight:300;}
+  .menu-ingredients strong{font-weight:500;}
 </style>
 </head>
 <body>
@@ -320,6 +325,7 @@
       <div class="menu-intro-text">
         <h2>The cheesecake</h2>
         <p class="section-lead">One recipe, done properly - baked hot and fast until the top burns dark and the centre stays loose. It is not gluten nor lactose free.</p>
+        <p class="menu-ingredients"><strong>Ingredients:</strong> cream cheese (milk, cream, lactic cultures, salt), cream (milk), egg, sugar, wheat flour. <strong>Allergens:</strong> milk, egg, gluten (wheat). Keep refrigerated (0–5 °C).</p>
       </div>
       <img class="menu-photo" src="cheesecake-hero.jpeg" width="1024" height="1536" alt="A slice of La Tarta Basque cheesecake with a dark burnt top on a pale blue plate, a spoonful taken from the creamy centre">
     </div>
@@ -376,7 +382,7 @@
         <div class="delivery-grid">
           <div class="delivery-card">
             <h3>Pickup in Alcântara</h3>
-            <p>Rua das Fontainhas, Wednesday to Sunday, in a one-hour slot you choose when you order.</p>
+            <p>Wednesday to Sunday, in a one-hour slot you choose when you order. The exact address is sent with your order confirmation.</p>
           </div>
           <div class="delivery-card">
             <h3>Rest of Lisboa</h3>
@@ -421,7 +427,13 @@
 
 <footer>
   <svg class="footer-mark" viewBox="0 0 1096 1096" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="548" cy="548" r="540" fill="#C4D6DF"/><path d="M551 387 L425 684 Q548 736 672 686 Z" fill="#6E3A1F"/></svg>
-  <p>© 2026 La Tarta (formerly BASCA). Basque cheesecake, baked in Lisboa.</p>
+  <nav class="footer-links" aria-label="Legal">
+    <a href="termos.html">Termos e informação legal</a>
+    <a href="privacidade.html">Privacidade</a>
+    <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Livro de Reclamações</a>
+    <a href="mailto:latarta.lisboa@gmail.com">latarta.lisboa@gmail.com</a>
+  </nav>
+  <p>© 2026 La Tarta. Basque cheesecake, baked in Lisboa.</p>
 </footer>
 
 <script>
