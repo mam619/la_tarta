@@ -350,7 +350,7 @@
       </div>
     </div>
     <div class="menu-cta">
-      <a href="order.html" class="btn-primary" data-i18n="order_btn">Order La Tarta</a>
+      <a href="https://wa.me/351931498512?text=Hi%21%20I%27d%20like%20to%20order%20a%20La%20Tarta." class="btn-primary" id="orderBtn" data-wa-en="https://wa.me/351931498512?text=Hi%21%20I%27d%20like%20to%20order%20a%20La%20Tarta." data-wa-pt="https://wa.me/351931498512?text=Ol%C3%A1%21%20Gostava%20de%20encomendar%20uma%20La%20Tarta." target="_blank" rel="noopener" data-i18n="order_btn">Order La Tarta</a>
       <p class="delivery-note" data-i18n="order_note">Order by 18:00, two days before pickup.</p>
     </div>
   </section>
@@ -456,6 +456,7 @@
       var k = el.getAttribute('data-i18n');
       el.innerHTML = (lang === 'pt' && I18N_PT[k]) ? I18N_PT[k] : el.getAttribute('data-en');
     });
+    var ob=document.getElementById('orderBtn'); if(ob){ ob.href = ob.getAttribute(lang==='pt'?'data-wa-pt':'data-wa-en'); }
     document.querySelectorAll('#langSwitch button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-set')===lang ? 'true':'false'); });
     try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
   }
