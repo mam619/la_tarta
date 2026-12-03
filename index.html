@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La Tarta - Basque cheesecake, Lisboa</title>
-<meta name="description" content="Basque cheesecake baked in small batches in Lisboa. Free delivery in Alcântara, arranged elsewhere by WhatsApp.">
+<meta name="description" content="Basque cheesecake baked in small batches in Lisboa. Order online for pickup in Alcântara.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#6E3A1F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root{
     /* La Tarta palette */
@@ -37,6 +37,7 @@
     font-family:'Inter',Arial,sans-serif;
     font-size:16px;
     line-height:1.65;
+    font-weight:300;
     -webkit-font-smoothing:antialiased;
   }
   h1,h2,h3{
@@ -65,7 +66,7 @@
   .site-nav{display:flex; gap:clamp(16px,3vw,32px); align-items:center;}
   .site-nav a{
     color:var(--cream); text-decoration:none;
-    font-size:0.95rem; font-weight:500;
+    font-size:0.95rem; font-weight:400;
     padding:6px 2px; border-bottom:1px solid transparent;
     transition:border-color .15s ease;
   }
@@ -112,13 +113,14 @@
   }
   .hero-overlay{
     position:relative; z-index:2; height:100%;
+    padding-top:var(--header-h); padding-bottom:64px;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; color:var(--cream); padding:0 24px;
+    text-align:center; color:var(--cream); padding-left:24px; padding-right:24px;
   }
-  .hero-badge{width:150px; height:150px; margin-bottom:24px;}
-  .hero-name{font-family:'Archivo',Arial,sans-serif; font-weight:900; font-size:clamp(1.6rem,2vw + 1rem,2.4rem); color:var(--amarelo); margin:0 0 8px;}
+  .hero-badge{width:clamp(88px,14vh,140px); height:clamp(88px,14vh,140px); margin-bottom:20px; flex-shrink:0;}
+  .hero-name{font-family:'Archivo',Arial,sans-serif; font-weight:900; font-size:clamp(2.6rem,5vw + 1rem,4.5rem); line-height:1; color:var(--amarelo); margin:0 0 14px;}
   .hero-label{
-    font-size:1.15rem; letter-spacing:2px; color:var(--cream-soft);
+    font-size:clamp(1.25rem,1.2vw + 0.9rem,1.75rem); letter-spacing:4px; font-weight:300; color:var(--cream-soft); margin-bottom:22px;
     margin-bottom:12px; text-transform:uppercase;
   }
   .hero-title{
@@ -128,7 +130,7 @@
   }
   .hero-sub{
     margin-top:16px; font-size:clamp(1rem,1.2vw + 0.6rem,1.25rem);
-    color:var(--cream-soft); max-width:34ch;
+    color:var(--cream-soft); max-width:34ch; font-weight:300;
   }
   .hero-cue{
     position:absolute; bottom:28px; left:50%; transform:translateX(-50%);
@@ -145,7 +147,7 @@
   #menu{padding-bottom:clamp(48px,6vw,72px); background:var(--amarelo); box-shadow:0 0 0 100vmax var(--amarelo); clip-path:inset(0 -100vmax);}
   #delivery{padding-top:clamp(48px,6vw,72px);}
   .section-lead{
-    font-size:1.15rem; color:var(--muted); max-width:60ch; margin-top:18px;
+    font-size:1.15rem; color:var(--muted); max-width:60ch; margin-top:18px; font-weight:300;
   }
   h2{font-size:clamp(1.75rem,2vw + 1.2rem,2.75rem); font-weight:800;}
 
@@ -168,11 +170,11 @@
     gap:20px; margin-top:44px;
   }
   .menu-item{background:var(--castanho); color:var(--amarelo); padding:32px 28px; border:2px solid var(--burnt);}
-  .menu-item h3{font-size:1.2rem; font-weight:700;}
+  .menu-item h3{font-size:1.2rem; font-weight:500;}
   .menu-desc{color:var(--muted); margin-top:8px;}
   .menu-price{
     margin-top:20px; font-family:'Archivo',Arial,sans-serif;
-    font-size:1.5rem; font-weight:800; color:var(--burnt);
+    font-size:1.5rem; font-weight:500; color:var(--burnt);
   }
   .menu-item .menu-desc{color:rgba(254,237,167,0.85);}
   .menu-item .menu-price{color:var(--amarelo);}
@@ -236,7 +238,7 @@
   .delivery-card{
     border-left:3px solid var(--caramel); padding:8px 0 8px 22px;
   }
-  .delivery-card h3{font-size:1.1rem; font-weight:700;}
+  .delivery-card h3{font-size:1.1rem; font-weight:500;}
   .delivery-card p{color:var(--muted); margin-top:6px;}
   .delivery-icon-line{display:flex; align-items:center; gap:8px;}
   .inline-icon{flex-shrink:0; color:var(--burnt);}
@@ -249,7 +251,7 @@
     display:inline-block;
     font-family:'Archivo',Arial,sans-serif;
     background:none; color:var(--charcoal);
-    text-decoration:none; font-weight:900; letter-spacing:0.3px;
+    text-decoration:none; font-weight:600; letter-spacing:0.3px;
     padding:12px 0; font-size:1.4rem;
     border-bottom:3px solid var(--caramel);
     transition:border-color .15s ease;
@@ -267,7 +269,7 @@
     margin-top:32px;
   }
   .contact-links a{
-    text-decoration:none; font-weight:600; padding-bottom:4px;
+    text-decoration:none; font-weight:400; padding-bottom:4px;
     border-bottom:1px solid var(--amarelo);
   }
   footer{
@@ -301,9 +303,8 @@
     <div class="hero-scrim"></div>
     <div class="hero-overlay" id="heroOverlay">
       <svg class="hero-badge" viewBox="0 0 1096 1096" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="548" cy="548" r="540" fill="#FEEDA7"/><path d="M551 387 L425 684 Q548 736 672 686 Z" fill="#6E3A1F"/></svg>
-      <p class="hero-name">La Tarta</p>
+      <h1 class="hero-name">La Tarta</h1>
       <p class="hero-label">Basque cheesecake, made in Lisboa</p>
-      <h1 class="hero-title">Never show up empty-handed again.</h1>
       <p class="hero-sub">Group dinner this weekend? Order La Tarta today.</p>
     </div>
     <div class="hero-cue" id="heroCue">
@@ -335,8 +336,8 @@
       </div>
     </div>
     <div class="menu-cta">
-      <a href="https://wa.me/351931498512" class="btn-primary">Order La Tarta</a>
-      <p class="delivery-note">We need at least 24h to bake it right.</p>
+      <a href="order.html" class="btn-primary">Order La Tarta</a>
+      <p class="delivery-note">Order by 18:00, two days before pickup.</p>
     </div>
   </section>
 
@@ -374,12 +375,12 @@
         <h2>Getting it to you</h2>
         <div class="delivery-grid">
           <div class="delivery-card">
-            <h3>Lisboa, Alcântara</h3>
-            <p>Free delivery, arranged over WhatsApp.</p>
+            <h3>Pickup in Alcântara</h3>
+            <p>Rua das Fontainhas, Wednesday to Sunday, in a one-hour slot you choose when you order.</p>
           </div>
           <div class="delivery-card">
             <h3>Rest of Lisboa</h3>
-            <p class="delivery-icon-line"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-5a2 2 0 012-1h6l4 4h2a2 2 0 012 2v3h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>Arranged by WhatsApp, sent by Uber courier.</p>
+            <p class="delivery-icon-line"><svg class="inline-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-5a2 2 0 012-1h6l4 4h2a2 2 0 012 2v3h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>Delivery across Lisboa is coming soon.</p>
           </div>
         </div>
       </div>
@@ -410,7 +411,7 @@
 
   <section id="contact" class="section contact">
     <h2>Say hello</h2>
-    <p>Follow along on Instagram or reach out on WhatsApp to place an order.</p>
+    <p>Follow along on Instagram or reach out on WhatsApp with any questions.</p>
     <div class="contact-links">
       <a href="https://instagram.com/latarta_lisboa" target="_blank" rel="noopener">Instagram - @latarta_lisboa</a>
       <a href="https://wa.me/351931498512">WhatsApp</a>
