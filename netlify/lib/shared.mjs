@@ -51,7 +51,7 @@ export const addDays = (isoDay, n) => {
   return d.toISOString().slice(0, 10);
 };
 
-export const PICKUP_PUBLIC = 'Rua das Fontainhas, Alcântara';
+export const PICKUP_PUBLIC = 'Rua das Fontaínhas, 24, Alcântara';
 
 export const euros = (cents) => `€${(cents / 100).toFixed(2).replace('.00', '')}`;
 
@@ -118,106 +118,117 @@ export const markPaid = async (orderId, sessionId) => {
   return data;
 };
 
-// ---- Sending email: Resend (orders@yourdomain) if set up, otherwise Gmail ----
-export const sendEmail = async ({ to, subject, html, text, fromName }) => {
-  const brand = optionalEnv('BRAND_NAME', 'La Tarta');
-  const name = fromName || brand;
-  const gmailUser = optionalEnv('GMAIL_USER');
-  const replyTo = optionalEnv('REPLY_TO', gmailUser);
-  const resendKey = optionalEnv('RESEND_API_KEY');
-
-  if (resendKey) {
-    const from = optionalEnv('MAIL_FROM', 'orders@latartalisboa.com');
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: `${name} <${from}>`, to: [to], subject, html, text,
-        ...(replyTo ? { reply_to: replyTo } : {}),
-      }),
-    });
-    if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
-    return;
-  }
-
-  const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
-  if (!gmailUser || !pass) {
-    console.warn('No email service configured, skipping email');
-    return;
-  }
-  const nodemailer = (await import('nodemailer')).default;
-  const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: gmailUser, pass } });
-  await transporter.sendMail({ from: `"${name}" <${gmailUser}>`, to, subject, text, html });
-};
-
 // ---- Customer confirmation email (sent from Gmail) ----
 const escapeHtml = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Day label in the customer's language, e.g. "Sábado, 12 de dezembro" / "Saturday 12 December"
+export const dayLabelIn = (isoDay, lang) => {
+  const label = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'pt-PT', {
+    weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
+  }).format(asUtcDate(isoDay));
+  return label.charAt(0).toUpperCase() + label.slice(1);
+};
+
+// One language per email: the order's `lang` ('pt' or 'en'), Portuguese if it isn't set.
+const EMAIL_TEXT = {
+  pt: {
+    locale: 'pt-PT',
+    size: (code) => `Tamanho ${code}`,
+    hi: (n) => `Olá ${n},`,
+    confirmed: 'A tua encomenda está confirmada. Aqui estão os detalhes:',
+    title: (n) => `Obrigada, ${n}. A tua encomenda está confirmada.`,
+    lead: 'Aqui estão os detalhes do levantamento.',
+    pickup: 'Levantamento', address: 'Morada', cake: 'Cheesecake', paid: 'Pago', note: 'A tua nota',
+    change: 'Precisas de alterar alguma coisa? Responde a este email.',
+    subject: (brand, when) => `A tua encomenda ${brand}: ${when}`,
+  },
+  en: {
+    locale: 'en-GB',
+    size: (code) => `Size ${code}`,
+    hi: (n) => `Hi ${n},`,
+    confirmed: 'Your order is confirmed. Here are the details:',
+    title: (n) => `Thank you, ${n}. Your order is booked.`,
+    lead: 'Here are your pickup details.',
+    pickup: 'Pickup', address: 'Address', cake: 'Cake', paid: 'Paid', note: 'Your note',
+    change: 'Need to change something? Just reply to this email.',
+    subject: (brand, when) => `Your ${brand} order: ${when}`,
+  },
+};
+
 export const sendConfirmationEmail = async (order) => {
+  const user = optionalEnv('GMAIL_USER');
+  const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
+  if (!user || !pass) {
+    console.warn('Gmail not configured, skipping confirmation email');
+    return;
+  }
+  const L = EMAIL_TEXT[order.lang === 'en' ? 'en' : 'pt'];
   const brand = optionalEnv('BRAND_NAME', 'La Tarta');
   const address = optionalEnv('PICKUP_ADDRESS', `${PICKUP_PUBLIC}, Lisboa`);
-  const when = `${dayLabel(order.pickup_date)}, ${slotLabel(order.slot_hour)}`;
+  const day = dayLabelIn(order.pickup_date, order.lang);
+  const slot = slotLabel(order.slot_hour);
+  const when = `${day}, ${slot}`;
   const firstName = order.customer_name.split(' ')[0];
-  const cakes = itemsLabel(order.items);
+  const cakes = Object.entries(order.items).filter(([, q]) => q > 0)
+    .map(([code, q]) => (q === 1 ? L.size(code) : `${q}× ${L.size(code)}`)).join(', ');
   const total = euros(order.total_cents);
 
   const text = [
-    `Hi ${firstName},`,
+    L.hi(firstName),
     '',
-    `Your order is confirmed. Here are the details:`,
+    L.confirmed,
     '',
-    `Pickup: ${when}`,
-    `Address: ${address}`,
-    `Cake: ${cakes}`,
-    `Paid: ${total}`,
-    order.notes ? `Your note: ${order.notes}` : null,
+    `${L.pickup}: ${when}`,
+    `${L.address}: ${address}`,
+    `${L.cake}: ${cakes}`,
+    `${L.paid}: ${total}`,
+    order.notes ? `${L.note}: ${order.notes}` : null,
     '',
-    'Need to change something? Just reply to this email.',
+    L.change,
     '',
     brand,
   ].filter((line) => line !== null).join('\n');
 
-  const site = optionalEnv('SITE_URL', 'https://latartalisboa.com');
-  const brown = '#6E3A1F';
-  const soft = '#8A5A3C';
   const row = (label, value) =>
-    `<tr><td style="padding:10px 16px 10px 0;color:${soft};vertical-align:top;font-size:15px;border-top:1px solid #E8DCCB;white-space:nowrap">${label}</td>` +
-    `<td style="padding:10px 0;color:${brown};font-weight:700;font-size:15px;border-top:1px solid #E8DCCB">${escapeHtml(value)}</td></tr>`;
+    `<tr><td style="padding:7px 18px 7px 0;color:#6F4429;vertical-align:top;font-size:15px">${label}</td>` +
+    `<td style="padding:7px 0;color:#6E3A1F;font-weight:700;font-size:15px">${escapeHtml(value)}</td></tr>`;
 
-  const html = `<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light only">
-<meta name="supported-color-schemes" content="light">
-<style>:root{color-scheme:light only;supported-color-schemes:light;}</style>
-</head>
-<body style="margin:0;padding:0;background:#ffffff">
-  <div style="max-width:520px;margin:0 auto;padding:28px 20px;font-family:Arial,Helvetica,sans-serif;color:${brown}">
-    <table role="presentation" style="border-collapse:collapse;margin:0 0 24px"><tr>
-      <td style="vertical-align:middle"><img src="${site}/apple-touch-icon.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:22px"></td>
-      <td style="padding-left:12px;vertical-align:middle;font-size:22px;font-weight:800;color:${brown}">${escapeHtml(brand)}</td>
-    </tr></table>
-    <img src="${site}/email-hero.jpg" width="480" alt="A slice of ${escapeHtml(brand)} Basque cheesecake" style="display:block;width:100%;max-width:480px;height:auto;border:0;margin:0 0 24px">
-    <p style="font-size:24px;font-weight:800;margin:0 0 8px;line-height:1.25;color:${brown}">Thank you, ${escapeHtml(firstName)}.<br>Your order is booked.</p>
-    <p style="font-size:16px;margin:0 0 22px;color:${soft}">Here are your pickup details.</p>
-    <p style="font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px;color:${soft}">Pickup</p>
-    <p style="font-size:21px;font-weight:800;margin:0 0 18px;line-height:1.3;color:${brown}">${escapeHtml(dayLabel(order.pickup_date))}<br>${escapeHtml(slotLabel(order.slot_hour))}</p>
-    <table role="presentation" style="border-collapse:collapse;width:100%;border-bottom:1px solid #E8DCCB">
-      ${row('Address', address)}
-      ${row('Cake', cakes)}
-      ${row('Paid', total)}
-      ${order.notes ? row('Your note', order.notes) : ''}
-    </table>
-    <p style="font-size:15px;margin:24px 0 0;color:${soft}">Need to change something? Just reply to this email.</p>
-    <p style="font-size:15px;margin:8px 0 0;color:${soft}">${escapeHtml(brand)} · <a href="${site}" style="color:${brown}">${site.replace('https://', '')}</a></p>
-  </div>
-</body></html>`;
+  const html = `
+  <div style="background:#FEEDA7;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#6E3A1F">
+    <div style="max-width:520px;margin:0 auto">
+      <table style="border-collapse:collapse;margin:0 0 28px"><tr>
+        <td style="width:44px;height:44px;border-radius:22px;background:#6E3A1F;text-align:center;vertical-align:middle">
+          <span style="display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid #FEEDA7"></span>
+        </td>
+        <td style="padding-left:12px;font-size:22px;font-weight:800;color:#6E3A1F">${escapeHtml(brand)}</td>
+      </tr></table>
+      <p style="font-size:26px;font-weight:800;margin:0 0 10px;line-height:1.2">${escapeHtml(L.title(firstName))}</p>
+      <p style="font-size:16px;color:#6F4429;margin:0 0 24px">${L.lead}</p>
+      <div style="background:#6E3A1F;color:#FEEDA7;padding:22px 22px 18px">
+        <p style="font-size:20px;font-weight:800;margin:0;color:#FEEDA7">${escapeHtml(day)}<br>${escapeHtml(slot)}</p>
+      </div>
+      <div style="background:#FFF6D4;border:2px solid #6E3A1F;border-top:0;padding:16px 22px">
+        <table style="border-collapse:collapse">
+          ${row(L.address, address)}
+          ${row(L.cake, cakes)}
+          ${row(L.paid, total)}
+          ${order.notes ? row(L.note, order.notes) : ''}
+        </table>
+      </div>
+      <p style="font-size:15px;color:#6F4429;margin:24px 0 0">${L.change}</p>
+    </div>
+  </div>`;
 
-  await sendEmail({
+  const nodemailer = (await import('nodemailer')).default;
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user, pass },
+  });
+  await transporter.sendMail({
+    from: `"${brand}" <${user}>`,
     to: order.email,
-    subject: `Your ${brand} order: ${when}`,
+    subject: L.subject(brand, when),
     text,
     html,
   });
@@ -226,7 +237,10 @@ export const sendConfirmationEmail = async (order) => {
 
 // ---- Plain email to yourself (daily summary) ----
 export const emailOwner = async (subject, text) => {
-  const to = optionalEnv('OWNER_EMAIL', optionalEnv('GMAIL_USER'));
-  if (!to) return;
-  await sendEmail({ to, subject, text, fromName: `${optionalEnv('BRAND_NAME', 'La Tarta')} orders` });
+  const user = optionalEnv('GMAIL_USER');
+  const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
+  if (!user || !pass) return;
+  const nodemailer = (await import('nodemailer')).default;
+  const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
+  await transporter.sendMail({ from: `"${optionalEnv('BRAND_NAME', 'La Tarta')} orders" <${user}>`, to: user, subject, text });
 };

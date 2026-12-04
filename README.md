@@ -1,7 +1,7 @@
 # La Tarta ordering system: setup guide
 
 Pickup-only ordering: one cake per order, 2 Size S + 2 Size L a day (Wednesday to Sunday),
-1-hour pickup slots 12:00–20:00 at Rua das Fontainhas, orders close at 18:00 two days before pickup,
+1-hour pickup slots 12:00–20:00 at Rua das Fontaínhas, orders close at 18:00 two days before pickup,
 payment by Stripe, Telegram alerts, confirmation and daily summary emails from Gmail.
 
 ## Update: November 2026 (La Tarta design, sizes, emails)
@@ -9,7 +9,7 @@ payment by Stripe, Telegram alerts, confirmation and daily summary emails from G
 1. **Supabase → SQL Editor:** paste and run `supabase/migration-2-per-size.sql` once.
    Existing orders are kept.
 2. **Netlify → Environment variables:** set `PICKUP_ADDRESS` to the full address customers see
-   after paying (e.g. `Rua das Fontainhas 12, Alcântara, Lisboa. Ring the bell for La Tarta`).
+   after paying (currently `Rua das Fontaínhas, 24, 1300-162 Alcântara, Lisboa`).
    Make sure `GMAIL_USER`, `GMAIL_APP_PASSWORD` and `BRAND_NAME=La Tarta` are set.
 3. **GitHub:** upload all files from this folder (they replace the old ones), then let Netlify deploy.
 

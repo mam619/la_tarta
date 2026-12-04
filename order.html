@@ -34,6 +34,12 @@
   .brand{display:flex; align-items:center; gap:12px; text-decoration:none;}
   .brand svg{width:46px; height:46px; display:block;}
   .brand span{font-family:'Archivo',Arial,sans-serif; font-weight:800; font-size:1.3rem; letter-spacing:0.3px;}
+  .bar-right{display:flex; align-items:center; gap:clamp(14px,3vw,28px);}
+  .lang-switch{display:flex;align-items:center;gap:6px;color:var(--amarelo);font-size:0.85rem;letter-spacing:1px;}
+  .lang-switch span{opacity:0.5;}
+  .lang-switch button{background:none;border:0;padding:4px 2px;color:var(--amarelo);font:inherit;letter-spacing:inherit;cursor:pointer;opacity:0.55;font-weight:400;}
+  .lang-switch button:hover{opacity:0.9;}
+  .lang-switch button[aria-pressed="true"]{opacity:1;font-weight:600;}
   .bar a.back{text-decoration:none; font-weight:500; font-size:0.95rem; border-bottom:1px solid var(--amarelo); padding-bottom:2px;}
 
   .page{max-width:var(--maxw); margin:0 auto; padding:clamp(40px,7vw,80px) clamp(20px,4vw,48px) clamp(64px,10vw,120px);}
@@ -122,6 +128,11 @@
   .notice.error{border-color:#A3321A; color:#8A2A12; font-weight:500;}
   .summary .notice.error{color:var(--amarelo); border-color:var(--amarelo);}
   .loading{color:var(--soft); margin-top:22px;}
+  .ingredients{font-size:0.78rem; line-height:1.5; color:var(--soft); margin:16px 0 0; max-width:70ch;}
+  .ingredients strong{font-weight:600; color:var(--ink);}
+  .agree{display:flex; gap:10px; align-items:flex-start; margin-top:20px; font-size:0.9rem; color:var(--sum-ink); cursor:pointer;}
+  .agree input{width:18px; height:18px; margin:2px 0 0; accent-color:var(--amarelo); flex-shrink:0;}
+  .agree a{color:var(--sum-ink);}
 </style>
 </head>
 <body>
@@ -130,15 +141,15 @@
     <svg viewBox="0 0 1096 1096" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="548" cy="548" r="540" fill="#FEEDA7"/><path d="M551 387 L425 684 Q548 736 672 686 Z" fill="#6E3A1F"/></svg>
     <span>La Tarta</span>
   </a>
-  <a class="back" href="/">Back to the site</a>
+  <div class="bar-right"><a class="back" href="/" data-t="back">Back to the site</a><div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-set="en" lang="en">EN</button><span aria-hidden="true">|</span><button type="button" data-set="pt" lang="pt">PT</button></div></div>
 </header>
 
 <main class="page">
   <div class="intro">
     <div>
-    <h1>Order La Tarta</h1>
-    <p id="rulesLine">Pickup at Rua das Fontainhas, Alcântara, Wednesday to Sunday. Order by 18:00, two days before pickup.</p>
-    <p class="notice" id="cancelledNotice" hidden>Payment cancelled. Your cake is no longer held, so pick again whenever you're ready.</p>
+    <h1 data-t="h1">Order La Tarta</h1>
+    <p id="rulesLine">Pickup at Rua das Fontaínhas, 24, Alcântara. Order by 18:00, two days before pickup.</p>
+    <p class="notice" id="cancelledNotice" data-t="cancelled" hidden>Payment cancelled. Your cake is no longer held, so pick again whenever you're ready.</p>
     </div>
     <figure class="photo"><img src="cheesecake-hero.jpeg" alt="A slice of La Tarta Basque cheesecake with a dark burnt top on a pale blue plate"></figure>
   </div>
@@ -146,31 +157,32 @@
   <div class="layout">
     <div>
       <section class="step" aria-labelledby="h-cakes">
-        <div class="step-head"><span class="step-num">1</span><h2 id="h-cakes">Choose your size</h2></div>
-        <p class="hint">One cake per order.</p>
-        <div class="cakes" id="cakes" role="radiogroup" aria-labelledby="h-cakes"><p class="loading">Loading…</p></div>
+        <div class="step-head"><span class="step-num">1</span><h2 id="h-cakes" data-t="h_cakes">Choose your size</h2></div>
+        <p class="hint" data-t="one_cake">One cake per order.</p>
+        <div class="cakes" id="cakes" role="radiogroup" aria-labelledby="h-cakes"><p class="loading" data-t="loading">Loading…</p></div>
+        <p class="ingredients" data-t="ingredients"><strong>Ingredients:</strong> cream cheese (milk, cream, lactic cultures, salt), cream (milk), egg, sugar, wheat flour. <strong>Allergens:</strong> milk, egg, gluten (wheat). Keep refrigerated (0–5 °C).</p>
       </section>
 
       <section class="step" aria-labelledby="h-day">
-        <div class="step-head"><span class="step-num">2</span><h2 id="h-day">Pickup day</h2></div>
-        <p class="hint" id="dayHint">Choose a size first.</p>
-        <div id="calendar"><p class="loading">Loading available days…</p></div>
+        <div class="step-head"><span class="step-num">2</span><h2 id="h-day" data-t="h_day">Pickup day</h2></div>
+        <p class="hint" id="dayHint" data-t="size_first">Choose a size first.</p>
+        <div id="calendar"><p class="loading" data-t="loading_days">Loading available days…</p></div>
       </section>
 
       <section class="step" aria-labelledby="h-time">
-        <div class="step-head"><span class="step-num">3</span><h2 id="h-time">Pickup time</h2></div>
-        <p class="hint" id="slotHint">Pick a day first.</p>
+        <div class="step-head"><span class="step-num">3</span><h2 id="h-time" data-t="h_time">Pickup time</h2></div>
+        <p class="hint" id="slotHint" data-t="pick_day_first">Pick a day first.</p>
         <div class="slots" id="slots" role="group" aria-labelledby="h-time"></div>
       </section>
 
       <section class="step" aria-labelledby="h-details">
-        <div class="step-head"><span class="step-num">4</span><h2 id="h-details">Your details</h2></div>
+        <div class="step-head"><span class="step-num">4</span><h2 id="h-details" data-t="h_details">Your details</h2></div>
         <div class="fields">
-          <div class="field wide"><label for="name">Name</label><input id="name" autocomplete="name" maxlength="80"></div>
+          <div class="field wide"><label for="name" data-t="l_name">Name</label><input id="name" autocomplete="name" maxlength="80"></div>
           <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="120"></div>
-          <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+351"></div>
-          <div class="field"><label for="nif">NIF <span>(optional, for your invoice)</span></label><input id="nif" inputmode="numeric" maxlength="11"></div>
-          <div class="field wide"><label for="notes">Note <span>(optional)</span></label><textarea id="notes" maxlength="300"></textarea></div>
+          <div class="field"><label for="phone" data-t="l_phone">Phone</label><input id="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+351"></div>
+          <div class="field"><label for="nif" data-t="l_nif">NIF <span>(optional, for your invoice)</span></label><input id="nif" inputmode="numeric" maxlength="11"></div>
+          <div class="field wide"><label for="notes" data-t="l_notes">Note <span>(optional)</span></label><textarea id="notes" maxlength="300"></textarea></div>
         </div>
       </section>
     </div>
@@ -178,18 +190,19 @@
     <div class="side">
     <figure class="photo"><img src="cheesecake-hero.jpeg" alt="" ></figure>
     <aside class="summary" aria-labelledby="h-summary">
-      <h2 id="h-summary">Your order</h2>
+      <h2 id="h-summary" data-t="h_summary">Your order</h2>
       <dl>
-        <dt>Cake</dt><dd id="sumCakes">Choose a size</dd>
-        <dt>Pickup</dt><dd id="sumDay">Choose a day</dd>
-        <dt>Time</dt><dd id="sumSlot">Choose a time</dd>
-        <dt>Where</dt><dd>Rua das Fontainhas, Alcântara</dd>
+        <dt data-t="dt_cake">Cake</dt><dd id="sumCakes" data-t="s_size">Choose a size</dd>
+        <dt data-t="dt_pickup">Pickup</dt><dd id="sumDay" data-t="s_day">Choose a day</dd>
+        <dt data-t="dt_time">Time</dt><dd id="sumSlot" data-t="s_time">Choose a time</dd>
+        <dt data-t="dt_where">Where</dt><dd>Rua das Fontaínhas, 24, Alcântara</dd>
       </dl>
-      <div class="total"><span>Total</span><strong id="sumTotal">€0</strong></div>
+      <div class="total"><span data-t="total">Total</span><strong id="sumTotal">€0</strong></div>
+      <label class="agree"><input type="checkbox" id="agree"> <span data-t="agree">I have read and accept the <a href="termos.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacidade.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
       <button class="pay" id="payBtn" disabled>Pay</button>
       <p class="missing" id="missing"></p>
       <div class="notice error" id="errorBox" role="alert" hidden></div>
-      <p class="small">Pay securely through Stripe. Pickup at Rua das Fontainhas, Alcântara.</p>
+      <p class="small" data-t="small">Pay securely through Stripe: MB WAY, card or Apple Pay.</p>
     </aside>
     </div>
   </div>
@@ -197,12 +210,64 @@
 
 <script>
 (() => {
+  const T = {
+    en: {
+      back: 'Back to the site', h1: 'Order La Tarta',
+      cancelled: "Payment cancelled. Your cake is no longer held, so pick again whenever you're ready.",
+      h_cakes: 'Choose your size', one_cake: 'One cake per order.',
+      ingredients: '<strong>Ingredients:</strong> cream cheese (milk, cream, lactic cultures, salt), cream (milk), egg, sugar, wheat flour. <strong>Allergens:</strong> milk, egg, gluten (wheat). Keep refrigerated (0–5 °C).',
+      h_day: 'Pickup day', h_time: 'Pickup time', pick_day_first: 'Pick a day first.', h_details: 'Your details',
+      l_name: 'Name', l_phone: 'Phone', l_nif: 'NIF <span>(optional, for your invoice)</span>', l_notes: 'Note <span>(optional)</span>',
+      h_summary: 'Your order', dt_cake: 'Cake', dt_pickup: 'Pickup', dt_time: 'Time', dt_where: 'Where', total: 'Total',
+      agree: 'I have read and accept the <a href="termos.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacidade.html" target="_blank" rel="noopener">Privacy Policy</a>.',
+      small: 'Pay securely through Stripe: MB WAY, card or Apple Pay.',
+      rules: (h, d) => `Pickup at Rua das Fontaínhas, 24, Alcântara. Order by ${h}:00, ${d === 2 ? 'two' : d} days before pickup.`,
+      day_hint: (sz) => `Days shown in blue have a Size ${sz} available.`, size_first: 'Choose a size first.',
+      no_days: 'No pickup days are open right now. Check back soon.', loading_days: 'Loading available days…', loading: 'Loading…',
+      unavailable: ', unavailable', weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      m_size: 'Choose a size.', m_day: 'Pick a pickup day.', m_time: 'Pick a pickup time.', m_name: 'Add your name.',
+      m_email: 'Add your email.', m_phone: 'Add your phone number.', m_nif: 'A Portuguese NIF has 9 digits.', m_agree: 'Accept the Terms to continue.',
+      s_size: 'Choose a size', s_day: 'Choose a day', s_time: 'Choose a time',
+      pay: (x) => `Pay ${x}`, opening: 'Opening payment…',
+      err_generic: 'Something went wrong. Try again.', err_conn: 'No connection. Check your internet and try again.',
+      err_load: 'Could not load the order form. Reload the page.',
+      sizeName: (p) => p.name, sizeDesc: (p) => p.description || '',
+    },
+    pt: {
+      back: 'Voltar ao site', h1: 'Encomenda La Tarta',
+      cancelled: 'Pagamento cancelado. O teu cheesecake já não está reservado, por isso escolhe de novo quando quiseres.',
+      h_cakes: 'Escolhe o tamanho', one_cake: 'Um cheesecake por encomenda.',
+      ingredients: '<strong>Ingredientes:</strong> preparado de queijo para barrar (leite, nata, fermentos lácteos, sal), natas (leite), ovo, açúcar, farinha de trigo. <strong>Alergénios:</strong> leite, ovo, glúten (trigo). Manter refrigerado (0–5 °C).',
+      h_day: 'Dia de levantamento', h_time: 'Hora de levantamento', pick_day_first: 'Escolhe primeiro o dia.', h_details: 'Os teus dados',
+      l_name: 'Nome', l_phone: 'Telemóvel', l_nif: 'NIF <span>(opcional, para a fatura)</span>', l_notes: 'Nota <span>(opcional)</span>',
+      h_summary: 'A tua encomenda', dt_cake: 'Cheesecake', dt_pickup: 'Levantamento', dt_time: 'Hora', dt_where: 'Onde', total: 'Total',
+      agree: 'Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.',
+      small: 'Pagamento seguro através do Stripe: MB WAY, cartão ou Apple Pay.',
+      rules: (h, d) => `Levantamento na Rua das Fontaínhas, 24, Alcântara. Encomenda até às ${h}:00, ${d === 2 ? 'dois' : d} dias antes do levantamento.`,
+      day_hint: (sz) => `Os dias a azul têm Tamanho ${sz} disponível.`, size_first: 'Escolhe primeiro o tamanho.',
+      no_days: 'De momento não há dias de levantamento disponíveis. Volta a espreitar em breve.', loading_days: 'A carregar os dias disponíveis…', loading: 'A carregar…',
+      unavailable: ', indisponível', weekdays: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+      m_size: 'Escolhe o tamanho.', m_day: 'Escolhe o dia de levantamento.', m_time: 'Escolhe a hora de levantamento.', m_name: 'Indica o teu nome.',
+      m_email: 'Indica o teu email.', m_phone: 'Indica o teu número de telemóvel.', m_nif: 'O NIF tem 9 dígitos.', m_agree: 'Aceita os Termos para continuar.',
+      s_size: 'Escolhe o tamanho', s_day: 'Escolhe o dia', s_time: 'Escolhe a hora',
+      pay: (x) => `Pagar ${x}`, opening: 'A abrir o pagamento…',
+      err_generic: 'Algo correu mal. Tenta de novo.', err_conn: 'Sem ligação. Verifica a internet e tenta de novo.',
+      err_load: 'Não foi possível carregar o formulário. Recarrega a página.',
+      sizeName: (p) => ({ S: 'Tamanho S', L: 'Tamanho L' }[p.code] || p.name),
+      sizeDesc: (p) => ({ S: 'Cerca de 1,15 kg, para 6 pessoas.', L: 'Cerca de 2,3 kg, para 12 pessoas.' }[p.code] || p.description || ''),
+    },
+  };
+  const LANG_KEY = 'latarta_lang';
+  let lang = 'en';
+  try { lang = localStorage.getItem(LANG_KEY) || ((navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en'); } catch (e) {}
+  if (!T[lang]) lang = 'en';
+  const t = (k) => T[lang][k];
   const state = { rules: null, products: [], days: [], size: null, date: null, slot: null, busy: false };
   const $ = (id) => document.getElementById(id);
 
   const euros = (c) => '€' + (c / 100).toFixed(2).replace('.00', '');
   const asDate = (iso) => new Date(iso + 'T00:00:00Z');
-  const fmt = (iso, opts) => new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(asDate(iso));
+  const fmt = (iso, opts) => new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { ...opts, timeZone: 'UTC' }).format(asDate(iso));
   const slotText = (h) => `${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`;
   const product = () => state.products.find((p) => p.code === state.size);
   const totalCents = () => (product() ? product().price_cents : 0);
@@ -219,10 +284,27 @@
     state.rules = data.rules;
     state.products = data.products;
     state.days = data.days;
-    const r = data.rules;
-    $('rulesLine').textContent =
-      `Pickup at Rua das Fontainhas, Alcântara, Wednesday to Sunday. Order by ${String(r.cutoffHour).padStart(2, '0')}:00, ${r.leadDays === 2 ? 'two' : r.leadDays} days before pickup.`;
+    renderRules();
     if (state.date && !fits(dayInfo(state.date))) { state.date = null; state.slot = null; }
+    render();
+  }
+
+  function renderRules() {
+    const r = state.rules;
+    $('rulesLine').textContent = r ? t('rules')(String(r.cutoffHour).padStart(2, '0'), r.leadDays) : t('rules')('18', 2);
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.getAttribute('data-t')); });
+    document.querySelectorAll('#langSwitch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === lang)));
+    renderRules();
+  }
+
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    applyStatic();
     render();
   }
 
@@ -239,8 +321,8 @@
         <svg class="mark" viewBox="0 0 1096 1096" aria-hidden="true"><circle cx="548" cy="548" r="500"/><path d="M551 387 L425 684 Q548 736 672 686 Z"/></svg>
         <div><h3></h3><p></p></div>
         <div class="cake-foot"><div class="price"></div></div>`;
-      card.querySelector('h3').textContent = p.name;
-      card.querySelector('p').textContent = p.description || '';
+      card.querySelector('h3').textContent = t('sizeName')(p);
+      card.querySelector('p').textContent = t('sizeDesc')(p);
       card.querySelector('.price').textContent = euros(p.price_cents);
       card.addEventListener('click', () => {
         state.size = p.code;
@@ -252,13 +334,11 @@
   }
 
   function renderCalendar() {
-    $('dayHint').textContent = state.size
-      ? `Days shown in blue have a Size ${state.size} available.`
-      : 'Choose a size first.';
+    $('dayHint').textContent = state.size ? t('day_hint')(state.size) : t('size_first');
     const cal = $('calendar');
     cal.innerHTML = '';
     if (!state.days.some((d) => d.open)) {
-      cal.innerHTML = '<p class="hint">No pickup days are open right now. Check back soon.</p>';
+      cal.innerHTML = `<p class="hint">${t('no_days')}</p>`;
       return;
     }
     const months = new Map();
@@ -276,7 +356,7 @@
       const head = document.createElement('div');
       head.className = 'weekdays';
       head.setAttribute('aria-hidden', 'true');
-      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((w) => {
+      t('weekdays').forEach((w) => {
         const s = document.createElement('span'); s.textContent = w; head.appendChild(s);
       });
       block.appendChild(head);
@@ -294,7 +374,7 @@
         btn.disabled = !ok;
         btn.setAttribute('aria-pressed', String(state.date === d.date));
         btn.innerHTML = `<span>${asDate(d.date).getUTCDate()}</span>`;
-        btn.setAttribute('aria-label', fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) + (ok ? '' : ', unavailable'));
+        btn.setAttribute('aria-label', fmt(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) + (ok ? '' : t('unavailable')));
         btn.addEventListener('click', () => { state.date = d.date; render(); });
         grid.appendChild(btn);
       });
@@ -320,27 +400,28 @@
   }
 
   function missingStep() {
-    if (!state.size) return 'Choose a size.';
-    if (!state.date) return 'Pick a pickup day.';
-    if (state.slot === null) return 'Pick a pickup time.';
-    if ($('name').value.trim().length < 2) return 'Add your name.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())) return 'Add your email.';
-    if ($('phone').value.replace(/\D/g, '').length < 9) return 'Add your phone number.';
+    if (!state.size) return t('m_size');
+    if (!state.date) return t('m_day');
+    if (state.slot === null) return t('m_time');
+    if ($('name').value.trim().length < 2) return t('m_name');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())) return t('m_email');
+    if ($('phone').value.replace(/\D/g, '').length < 9) return t('m_phone');
     const nif = $('nif').value.replace(/\s/g, '');
-    if (nif && !/^\d{9}$/.test(nif)) return 'A Portuguese NIF has 9 digits.';
+    if (nif && !/^\d{9}$/.test(nif)) return t('m_nif');
+    if (!$('agree').checked) return t('m_agree');
     return '';
   }
 
   function renderSummary() {
-    $('sumCakes').textContent = product() ? product().name : 'Choose a size';
-    $('sumDay').textContent = state.date ? fmt(state.date, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Choose a day';
-    $('sumSlot').textContent = state.slot !== null ? slotText(state.slot) : 'Choose a time';
+    $('sumCakes').textContent = product() ? t('sizeName')(product()) : t('s_size');
+    $('sumDay').textContent = state.date ? fmt(state.date, { weekday: 'long', day: 'numeric', month: 'long' }) : t('s_day');
+    $('sumSlot').textContent = state.slot !== null ? slotText(state.slot) : t('s_time');
     const total = euros(totalCents());
     $('sumTotal').textContent = total;
     const missing = missingStep();
     $('missing').textContent = missing;
     $('payBtn').disabled = !!missing || state.busy;
-    $('payBtn').textContent = state.busy ? 'Opening payment…' : `Pay ${total}`;
+    $('payBtn').textContent = state.busy ? t('opening') : t('pay')(total);
   }
 
   function render() {
@@ -351,6 +432,9 @@
   function showError(msg) { $('errorBox').textContent = msg; $('errorBox').hidden = !msg; }
 
   ['name', 'email', 'phone', 'nif', 'notes'].forEach((id) => $(id).addEventListener('input', renderSummary));
+  $('agree').addEventListener('change', renderSummary);
+  document.querySelectorAll('#langSwitch button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.set)));
+  applyStatic();
 
   $('payBtn').addEventListener('click', async () => {
     if (missingStep() || state.busy) return;
@@ -362,12 +446,12 @@
         body: JSON.stringify({
           date: state.date, slot: state.slot, items: items(),
           name: $('name').value, email: $('email').value, phone: $('phone').value,
-          nif: $('nif').value, notes: $('notes').value,
+          nif: $('nif').value, notes: $('notes').value, lang,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        showError(data.error || 'Something went wrong. Try again.');
+        showError(data.error || t('err_generic'));
         if (data.code === 'NOT_ENOUGH_CAPACITY' || data.code === 'DAY_CLOSED') {
           state.date = null; state.slot = null;
           await loadAvailability();
@@ -377,7 +461,7 @@
       }
       window.location.href = data.url;
     } catch {
-      showError('No connection. Check your internet and try again.');
+      showError(t('err_conn'));
       state.busy = false; renderSummary();
     }
   });
@@ -395,8 +479,10 @@
     }
     try { await loadAvailability(); }
     catch (e) {
-      $('calendar').innerHTML = ''; $('cakes').innerHTML = '';
-      showError(e.message || 'Could not load the order form. Reload the page.');
+      $('calendar').innerHTML = '';
+      $('cakes').innerHTML = `<p class="notice error">${t('err_load')}</p>`;
+      showError(t('err_load'));
+      console.error('Order form failed to load:', e);
     }
   })();
 })();
