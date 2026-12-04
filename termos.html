@@ -24,6 +24,11 @@
   .lang-switch button[aria-pressed="true"]{opacity:1;font-weight:500;}
   [data-lang]{display:none;}
   html[lang=pt] [data-lang=pt], html[lang=en] [data-lang=en]{display:block;}
+  .header-right{display:flex;align-items:center;gap:clamp(14px,3vw,32px);}
+  .back-link{color:var(--amarelo);text-decoration:none;font-size:0.9rem;font-weight:300;}
+  .back-link:hover{text-decoration:underline;}
+  header [data-lang]{display:none;}
+  html[lang=pt] header [data-lang=pt], html[lang=en] header [data-lang=en]{display:inline;}
   footer [data-lang]{display:none;}
   html[lang=pt] footer [data-lang=pt], html[lang=en] footer [data-lang=en]{display:inline;}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;}
@@ -51,7 +56,8 @@
     <svg viewBox="0 0 1096 1096" aria-hidden="true"><circle cx="548" cy="548" r="540" fill="#FEEDA7"/><path d="M551 387 L425 684 Q548 736 672 686 Z" fill="#6E3A1F"/></svg>
     <span>La Tarta</span>
   </a>
-  <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-set="en" lang="en">EN</button><span aria-hidden="true">|</span><button type="button" data-set="pt" lang="pt">PT</button></div>
+  <div class="header-right"><a class="back-link" href="index.html"><span data-lang="pt">← Voltar ao site</span><span data-lang="en">← Back to site</span></a>
+  <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-set="en" lang="en">EN</button><span aria-hidden="true">|</span><button type="button" data-set="pt" lang="pt">PT</button></div></div>
 </header>
 <main>
 <div data-lang="pt"><h1>Termos e informação legal</h1>
