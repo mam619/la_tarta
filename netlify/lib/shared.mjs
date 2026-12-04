@@ -137,10 +137,11 @@ const EMAIL_TEXT = {
     size: (code) => `Tamanho ${code}`,
     hi: (n) => `Olá ${n},`,
     confirmed: 'A tua encomenda está confirmada. Aqui estão os detalhes:',
-    title: (n) => `Obrigada, ${n}. A tua encomenda está confirmada.`,
+    title: (n) => [`Obrigada, ${n}.`, 'A tua encomenda está confirmada.'],
     lead: 'Aqui estão os detalhes do levantamento.',
     pickup: 'Levantamento', address: 'Morada', cake: 'Cheesecake', paid: 'Pago', note: 'A tua nota',
     change: 'Precisas de alterar alguma coisa? Responde a este email.',
+    imgAlt: 'Uma fatia de cheesecake basco La Tarta',
     subject: (brand, when) => `A tua encomenda ${brand}: ${when}`,
   },
   en: {
@@ -148,10 +149,11 @@ const EMAIL_TEXT = {
     size: (code) => `Size ${code}`,
     hi: (n) => `Hi ${n},`,
     confirmed: 'Your order is confirmed. Here are the details:',
-    title: (n) => `Thank you, ${n}. Your order is booked.`,
+    title: (n) => [`Thank you, ${n}.`, 'Your order is booked.'],
     lead: 'Here are your pickup details.',
     pickup: 'Pickup', address: 'Address', cake: 'Cake', paid: 'Paid', note: 'Your note',
     change: 'Need to change something? Just reply to this email.',
+    imgAlt: 'A slice of La Tarta Basque cheesecake',
     subject: (brand, when) => `Your ${brand} order: ${when}`,
   },
 };
@@ -190,35 +192,57 @@ export const sendConfirmationEmail = async (order) => {
     brand,
   ].filter((line) => line !== null).join('\n');
 
-  const row = (label, value) =>
-    `<tr><td style="padding:7px 18px 7px 0;color:#6F4429;vertical-align:top;font-size:15px">${label}</td>` +
-    `<td style="padding:7px 0;color:#6E3A1F;font-weight:700;font-size:15px">${escapeHtml(value)}</td></tr>`;
+  const site = optionalEnv('SITE_URL', 'https://latartalisboa.com').replace(/\/$/, '');
+  const siteHost = site.replace(/^https?:\/\//, '');
+  const [title1, title2] = L.title(firstName);
 
-  const html = `
-  <div style="background:#FEEDA7;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#6E3A1F">
-    <div style="max-width:520px;margin:0 auto">
-      <table style="border-collapse:collapse;margin:0 0 28px"><tr>
-        <td style="width:44px;height:44px;border-radius:22px;background:#6E3A1F;text-align:center;vertical-align:middle">
-          <span style="display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid #FEEDA7"></span>
-        </td>
-        <td style="padding-left:12px;font-size:22px;font-weight:800;color:#6E3A1F">${escapeHtml(brand)}</td>
-      </tr></table>
-      <p style="font-size:26px;font-weight:800;margin:0 0 10px;line-height:1.2">${escapeHtml(L.title(firstName))}</p>
-      <p style="font-size:16px;color:#6F4429;margin:0 0 24px">${L.lead}</p>
-      <div style="background:#6E3A1F;color:#FEEDA7;padding:22px 22px 18px">
-        <p style="font-size:20px;font-weight:800;margin:0;color:#FEEDA7">${escapeHtml(day)}<br>${escapeHtml(slot)}</p>
-      </div>
-      <div style="background:#FFF6D4;border:2px solid #6E3A1F;border-top:0;padding:16px 22px">
-        <table style="border-collapse:collapse">
-          ${row(L.address, address)}
-          ${row(L.cake, cakes)}
-          ${row(L.paid, total)}
-          ${order.notes ? row(L.note, order.notes) : ''}
-        </table>
-      </div>
-      <p style="font-size:15px;color:#6F4429;margin:24px 0 0">${L.change}</p>
+  const row = (label, value) =>
+    `<tr>` +
+    `<td class="lt-muted lt-line" style="padding:12px 16px 12px 0;border-top:1px solid #E3D3C4;color:#8A6A55;font-size:16px;vertical-align:top;width:120px">${label}</td>` +
+    `<td class="lt-ink lt-line" style="padding:12px 0;border-top:1px solid #E3D3C4;color:#6E3A1F;font-weight:700;font-size:16px;vertical-align:top">${escapeHtml(value)}</td>` +
+    `</tr>`;
+
+  // Light by default; email apps that support it (Apple Mail, iOS, Outlook.com…) switch to the dark palette
+  const html = `<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .lt-bg { background:#2B1A10 !important; }
+    .lt-ink { color:#FEEDA7 !important; }
+    .lt-muted { color:#D8C28E !important; }
+    .lt-line { border-color:#5A3B27 !important; }
+    .lt-link { color:#FEEDA7 !important; }
+  }
+  [data-ogsc] .lt-bg { background:#2B1A10 !important; }
+  [data-ogsc] .lt-ink { color:#FEEDA7 !important; }
+  [data-ogsc] .lt-muted { color:#D8C28E !important; }
+  [data-ogsc] .lt-line { border-color:#5A3B27 !important; }
+  [data-ogsc] .lt-link { color:#FEEDA7 !important; }
+</style>
+</head><body style="margin:0;padding:0" class="lt-bg">
+  <div class="lt-bg" style="background:#FFFFFF;padding:24px 16px 32px;font-family:Arial,Helvetica,sans-serif;color:#6E3A1F">
+    <div style="max-width:600px;margin:0 auto">
+      <img src="${site}/cheesecake-hero.jpeg" width="600" alt="${L.imgAlt}"
+           style="display:block;width:100%;max-width:600px;height:auto;border:0;margin:0 0 28px">
+      <p class="lt-ink" style="font-size:30px;font-weight:800;line-height:1.2;margin:0 0 10px;color:#6E3A1F">${escapeHtml(title1)}<br>${escapeHtml(title2)}</p>
+      <p class="lt-muted" style="font-size:17px;color:#8A6A55;margin:0 0 26px">${L.lead}</p>
+      <p class="lt-muted" style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#8A6A55;margin:0 0 6px">${L.pickup}</p>
+      <p class="lt-ink" style="font-size:26px;font-weight:800;line-height:1.25;margin:0 0 22px;color:#6E3A1F">${escapeHtml(day)}<br>${escapeHtml(slot)}</p>
+      <table role="presentation" class="lt-line" style="border-collapse:collapse;width:100%;border-bottom:1px solid #E3D3C4">
+        ${row(L.address, address)}
+        ${row(L.cake, cakes)}
+        ${row(L.paid, total)}
+        ${order.notes ? row(L.note, order.notes) : ''}
+      </table>
+      <p class="lt-muted" style="font-size:16px;color:#8A6A55;margin:26px 0 8px">${L.change}</p>
+      <p class="lt-muted" style="font-size:16px;color:#8A6A55;margin:0">${escapeHtml(brand)} · <a href="${site}" class="lt-link" style="color:#6E3A1F">${siteHost}</a></p>
     </div>
-  </div>`;
+  </div>
+</body></html>`;
 
   const nodemailer = (await import('nodemailer')).default;
   const transporter = nodemailer.createTransport({
