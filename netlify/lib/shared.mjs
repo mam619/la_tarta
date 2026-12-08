@@ -163,13 +163,41 @@ const EMAIL_TEXT = {
   },
 };
 
-export const sendConfirmationEmail = async (order) => {
-  const user = optionalEnv('GMAIL_USER');
-  const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
-  if (!user || !pass) {
-    console.warn('Gmail not configured, skipping confirmation email');
+// ---- Sending email: Resend (orders@latartalisboa.com) if RESEND_API_KEY is set, otherwise Gmail ----
+// Replies go to the Gmail inbox (REPLY_TO, or GMAIL_USER).
+export const sendEmail = async ({ to, subject, html, text, fromName, headers }) => {
+  const name = fromName || optionalEnv('BRAND_NAME', 'La Tarta');
+  const gmailUser = optionalEnv('GMAIL_USER');
+  const replyTo = optionalEnv('REPLY_TO', gmailUser);
+  const resendKey = optionalEnv('RESEND_API_KEY');
+
+  if (resendKey) {
+    const from = optionalEnv('MAIL_FROM', 'orders@latartalisboa.com');
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: `${name} <${from}>`, to: [to], subject, text,
+        ...(html ? { html } : {}),
+        ...(replyTo ? { reply_to: replyTo } : {}),
+        ...(headers ? { headers } : {}),
+      }),
+    });
+    if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
     return;
   }
+
+  const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
+  if (!gmailUser || !pass) {
+    console.warn('No email service configured (RESEND_API_KEY or Gmail), skipping email');
+    return;
+  }
+  const nodemailer = (await import('nodemailer')).default;
+  const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: gmailUser, pass } });
+  await transporter.sendMail({ from: `"${name}" <${gmailUser}>`, to, subject, text, html, headers });
+};
+
+export const sendConfirmationEmail = async (order) => {
   const L = EMAIL_TEXT[order.lang === 'en' ? 'en' : 'pt'];
   const brand = optionalEnv('BRAND_NAME', 'La Tarta');
   const address = optionalEnv('PICKUP_ADDRESS', `${PICKUP_PUBLIC}, Lisboa`);
@@ -249,29 +277,15 @@ export const sendConfirmationEmail = async (order) => {
   </div>
 </body></html>`;
 
-  const nodemailer = (await import('nodemailer')).default;
-  const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: { user, pass },
-  });
-  await transporter.sendMail({
-    from: `"${brand}" <${user}>`,
-    to: order.email,
-    subject: L.subject(brand, when),
-    text,
-    html,
-  });
+  await sendEmail({ to: order.email, subject: L.subject(brand, when), text, html });
 };
 
 
 // ---- Plain email to yourself (daily summary) ----
 export const emailOwner = async (subject, text) => {
-  const user = optionalEnv('GMAIL_USER');
-  const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
-  if (!user || !pass) return;
-  const nodemailer = (await import('nodemailer')).default;
-  const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
-  await transporter.sendMail({ from: `"${optionalEnv('BRAND_NAME', 'La Tarta')} orders" <${user}>`, to: user, subject, text });
+  const to = optionalEnv('OWNER_EMAIL', optionalEnv('GMAIL_USER'));
+  if (!to) return;
+  await sendEmail({ to, subject, text, fromName: `${optionalEnv('BRAND_NAME', 'La Tarta')} orders` });
 };
 
 // ---- Mailing list (news and offers) ----
@@ -320,12 +334,6 @@ const WELCOME_TEXT = {
 };
 
 export const sendWelcomeEmail = async ({ email, name, lang, token }) => {
-  const user = optionalEnv('GMAIL_USER');
-  const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
-  if (!user || !pass) {
-    console.warn('Gmail not configured, skipping welcome email');
-    return;
-  }
   const L = WELCOME_TEXT[lang === 'en' ? 'en' : 'pt'];
   const brand = optionalEnv('BRAND_NAME', 'La Tarta');
   const site = optionalEnv('SITE_URL', 'https://latartalisboa.com').replace(/\/$/, '');
@@ -347,14 +355,8 @@ export const sendWelcomeEmail = async ({ email, name, lang, token }) => {
   </div>
 </body></html>`;
 
-  const nodemailer = (await import('nodemailer')).default;
-  const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
-  await transporter.sendMail({
-    from: `"${brand}" <${user}>`,
-    to: email,
-    subject: L.subject(brand),
-    text,
-    html,
-    list: { unsubscribe: { url: unsub, comment: L.unsubShort } },
+  await sendEmail({
+    to: email, subject: L.subject(brand), text, html,
+    headers: { 'List-Unsubscribe': `<${unsub}>` },
   });
 };
