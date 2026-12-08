@@ -1,4 +1,4 @@
-import { db, stripe, json, markPaid } from '../lib/shared.mjs';
+import { db, stripe, json, markPaid, activateGiftCard } from '../lib/shared.mjs';
 
 // POST /api/stripe-webhook -> Stripe tells us when a payment succeeds, fails or times out
 export default async (req, context) => {
@@ -14,12 +14,26 @@ export default async (req, context) => {
 
   const session = event.data.object;
   const orderId = session.metadata?.order_id;
-  if (!orderId) return json({ received: true });
+  const giftId = session.metadata?.gift_card_id;
+  if (!orderId && !giftId) return json({ received: true });
   const supabase = db();
   const background = (promise) => {
     const work = promise.catch((err) => console.error('Webhook task failed', err));
     if (context?.waitUntil) context.waitUntil(work); else return work;
   };
+
+  // Gift card purchases
+  if (giftId) {
+    const paid = (event.type === 'checkout.session.completed' && session.payment_status === 'paid')
+      || event.type === 'checkout.session.async_payment_succeeded';
+    if (paid) {
+      await background(activateGiftCard(giftId, session.id));
+    } else if (event.type === 'checkout.session.async_payment_failed' || event.type === 'checkout.session.expired') {
+      await supabase.from('gift_cards').update({ status: 'cancelled' })
+        .eq('id', giftId).eq('status', 'pending');
+    }
+    return json({ received: true });
+  }
 
   switch (event.type) {
     case 'checkout.session.completed':

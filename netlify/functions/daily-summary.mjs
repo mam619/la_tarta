@@ -30,7 +30,7 @@ export default async () => {
       `${title}. Bake: ${itemsLabel(totals)} (${euros(revenue)} paid)`,
       '',
       ...orders.map((o) => [
-        `${slotLabel(o.slot_hour)}  ${itemsLabel(o.items)}  ${euros(o.total_cents)}`,
+        `${slotLabel(o.slot_hour)}  ${itemsLabel(o.items)}  ${o.gift_card_id ? 'gift card' : euros(o.total_cents)}`,
         `   ${o.customer_name}, ${o.phone}, ${o.email}`,
         o.nif ? `   NIF ${o.nif}` : null,
         o.notes ? `   Note: ${o.notes}` : null,

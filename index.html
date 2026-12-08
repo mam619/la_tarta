@@ -298,6 +298,25 @@
   .pickup-address .inline-icon{color:var(--castanho);}
   .pay-note{margin-top:18px; font-size:0.95rem; font-weight:600; color:var(--castanho);}
   .delivery-note{margin-top:14px; font-size:0.9rem; color:var(--muted); font-style:italic;}
+  .gift-link{display:inline-block; margin-top:14px; font-weight:500; color:var(--castanho); text-decoration:none; border-bottom:1px solid var(--castanho); padding-bottom:2px;}
+  .gift-link::after{content:" \2192";}
+
+  /* news and offers sign-up */
+  .signup{background:var(--azul); display:grid; grid-template-columns:1fr 1.2fr; gap:clamp(28px,5vw,72px); align-items:start;}
+  .signup-text p{color:var(--castanho); font-weight:300; font-size:1.15rem; margin-top:16px; max-width:40ch;}
+  .signup-fields{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .signup-fields label{display:flex; flex-direction:column; gap:6px; font-size:0.9rem; font-weight:500; color:var(--castanho);}
+  .signup-fields label em{font-style:normal; font-weight:300;}
+  .signup-fields .wide{grid-column:1 / -1;}
+  .signup-fields input{font:inherit; font-size:1rem; font-weight:300; color:var(--castanho); background:#fff8e1; border:2px solid var(--castanho); border-radius:0; padding:11px 12px;}
+  .signup-fields input:focus{outline:2px solid var(--castanho); outline-offset:2px;}
+  .signup-fields .hp{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;}
+  .signup-form button{margin-top:18px; font:inherit; font-weight:600; font-size:1.05rem; color:var(--amarelo); background:var(--castanho); border:0; border-radius:0; padding:14px 30px; cursor:pointer;}
+  .signup-form button:disabled{opacity:0.6; cursor:wait;}
+  .signup-msg{margin-top:12px; font-weight:500; color:var(--castanho); min-height:1.2em;}
+  .signup-small{margin-top:4px; font-size:0.85rem; font-weight:300; color:var(--castanho);}
+  .signup-small a{color:var(--castanho);}
+  @media (max-width:820px){ .signup{grid-template-columns:1fr;} .signup-fields{grid-template-columns:1fr;} }
 
   /* contact */
   .contact{background:var(--charcoal); color:var(--cream); text-align:center; box-shadow:0 0 0 100vmax var(--charcoal); clip-path:inset(0 -100vmax);}
@@ -327,7 +346,7 @@
   .menu-item .menu-desc{color:var(--muted);}
   .menu-intro .menu-cta{margin-top:30px;}
   /* full-width coloured sections without the box-shadow trick (it left a hairline seam) */
-  #menu, .story, .contact{
+  #menu, .story, .contact, .signup{
     max-width:none; box-shadow:none; clip-path:none;
     padding-left:max(clamp(20px,4vw,48px), calc((100% - var(--maxw)) / 2 + clamp(20px,4vw,48px)));
     padding-right:max(clamp(20px,4vw,48px), calc((100% - var(--maxw)) / 2 + clamp(20px,4vw,48px)));
@@ -363,6 +382,7 @@
   </a>
   <nav class="site-nav" id="siteNav">
     <a href="#menu" data-i18n="nav_menu">Order</a>
+    <a href="gift.html" data-i18n="nav_gift">Gift cards</a>
     <a href="#delivery" data-i18n="nav_delivery">Delivery</a>
     <a href="#story" data-i18n="nav_story">Story</a>
     <a href="#contact" data-i18n="nav_contact">Contact</a>
@@ -411,6 +431,7 @@
       <div class="menu-cta">
         <a href="order.html" class="btn-primary" id="orderBtn" data-i18n="order_btn">Order La Tarta</a>
         <p class="delivery-note" data-i18n="order_note">Order by 18:00, two days before pickup.</p>
+        <a href="gift.html" class="gift-link" data-i18n="gift_link">Give La Tarta: gift cards for 1 to 5 cakes</a>
       </div>
       </div>
       <img class="menu-photo" src="cheesecake-hero.jpeg" width="1024" height="1536" alt="A slice of La Tarta Basque cheesecake with a dark burnt top on a pale blue plate, a spoonful taken from the creamy centre">
@@ -486,6 +507,24 @@
     </div>
   </section>
 
+  <section id="news" class="section signup" aria-labelledby="news-h">
+    <div class="signup-text">
+      <h2 id="news-h" data-i18n="news_h">Be the first to know</h2>
+      <p data-i18n="news_p">Occasional offers, holiday dates and La Tarta news. A few messages a year, no spam.</p>
+    </div>
+    <form class="signup-form" id="signupForm" novalidate>
+      <div class="signup-fields">
+        <label><span data-i18n="news_name">Name <em>(optional)</em></span><input name="name" autocomplete="name" maxlength="80"></label>
+        <label><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        <label class="wide"><span data-i18n="news_phone">Phone <em>(optional, to also get them on WhatsApp)</em></span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+351"></label>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <button type="submit" id="signupBtn" data-i18n="news_btn">Sign me up</button>
+      <p class="signup-msg" id="signupMsg" role="status"></p>
+      <p class="signup-small" data-i18n="news_small">Unsubscribe at any time. See our <a href="privacidade.html">Privacy Policy</a>.</p>
+    </form>
+  </section>
+
   <section id="contact" class="section contact">
     <h2 data-i18n="contact_h">Say hello</h2>
     <p data-i18n="contact_p">Follow along on Instagram or reach out on WhatsApp with any questions.</p>
@@ -509,7 +548,7 @@
 
 <script>
   // language switch EN / PT (choice remembered; default follows browser language)
-  var I18N_PT = {"nav_menu": "Encomendar", "hero_cta": "Encomenda já", "nav_delivery": "Levantamento", "nav_story": "História", "nav_contact": "Contactos", "hero_label": "Cheesecake basco, feito em Lisboa", "hero_sub": "Jantar de grupo esta semana?<br>Encomenda já a tua La Tarta.", "scroll": "DESLIZA", "menu_h": "O cheesecake", "menu_lead": "Uma só receita, bem feita: cozida a alta temperatura e depressa, até o topo ficar bem tostado e o centro cremoso. Contém glúten e lactose.", "size_s": "Tamanho S", "size_s_d": "Cerca de 1,15 kg, para 6 pessoas.", "size_l": "Tamanho L", "size_l_d": "Cerca de 2,3 kg, para 12 pessoas.", "order_btn": "Encomenda La Tarta",
+  var I18N_PT = {"nav_menu": "Encomendar", "hero_cta": "Encomenda já", "nav_delivery": "Levantamento", "nav_story": "História", "nav_contact": "Contactos", "hero_label": "Cheesecake basco, feito em Lisboa", "hero_sub": "Jantar de grupo esta semana?<br>Encomenda já a tua La Tarta.", "scroll": "DESLIZA", "menu_h": "O cheesecake", "menu_lead": "Uma só receita, bem feita: cozida a alta temperatura e depressa, até o topo ficar bem tostado e o centro cremoso. Contém glúten e lactose.", "size_s": "Tamanho S", "size_s_d": "Cerca de 1,15 kg, para 6 pessoas.", "size_l": "Tamanho L", "size_l_d": "Cerca de 2,3 kg, para 12 pessoas.", "order_btn": "Encomenda La Tarta", "nav_gift": "Gift cards", "news_h": "Fica a saber primeiro", "news_p": "Promoções de vez em quando, datas especiais e novidades da La Tarta. Poucas mensagens por ano, sem spam.", "news_name": "Nome <em>(opcional)</em>", "news_phone": "Telemóvel <em>(opcional, para receberes também por WhatsApp)</em>", "news_btn": "Quero receber", "news_small": "Podes cancelar a qualquer momento. Vê a nossa <a href=\"privacidade.html\">Política de Privacidade</a>.", "gift_link": "Oferece La Tarta: gift cards de 1 a 5 cheesecakes",
  "order_note": "Encomenda até às 18:00, dois dias antes do levantamento.", "ig_caption": "<strong>latarta_lisboa</strong> Nunca mais chegues de mãos a abanar. Encomenda já a tua La Tarta.", "del_h": "Como receber", "pickup_h": "Levantamento em Alcântara", "pickup_p": "Num intervalo de uma hora escolhido na encomenda.", "rest_h": "Resto de Lisboa", "rest_p": "Entregas em breve.", "story_h": "De San Sebastián a Lisboa", "story_p1": "O cheesecake basco nasceu no La Viña, um pequeno bar na parte antiga de San Sebastián, na costa basca de Espanha, uma cidade abraçada pela La Concha, a baía em forma de concha.", "story_p2": "Sem base, sem banho-maria, sem contenção: a forma entra no forno bem quente e sai escura, estalada por cima e mal firme no meio. A La Tarta faz esse mesmo cheesecake em Lisboa, em pequenas quantidades, para quem quer o verdadeiro.", "contact_h": "Fala connosco", "contact_p": "Segue-nos no Instagram ou fala connosco por WhatsApp se tiveres alguma dúvida.", "f_terms": "Termos e informação legal", "f_privacy": "Privacidade", "f_complaints": "Livro de Reclamações", "copy": "© 2026 La Tarta. Cheesecake basco, feito em Lisboa."};
   var LANG_KEY = 'latarta_lang';
   var i18nEls = document.querySelectorAll('[data-i18n]');
@@ -528,6 +567,32 @@
   setLang(startLang);
   document.querySelectorAll('#langSwitch button').forEach(function(b){
     b.addEventListener('click', function(){ setLang(b.getAttribute('data-set')); });
+  });
+
+  // news and offers sign-up
+  var signupForm = document.getElementById('signupForm');
+  var SIGNUP_MSG = {
+    en: { ok: "You're on the list. Check your inbox for a welcome email.", email: 'Check your email address.', conn: 'No connection. Try again.' },
+    pt: { ok: 'Já estás na lista. Vê o teu email de boas-vindas.', email: 'Verifica o teu email.', conn: 'Sem ligação. Tenta de novo.' }
+  };
+  signupForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var lang = document.documentElement.lang === 'pt' ? 'pt' : 'en';
+    var msg = document.getElementById('signupMsg');
+    var btn = document.getElementById('signupBtn');
+    var f = signupForm.elements;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) { msg.textContent = SIGNUP_MSG[lang].email; f.email.focus(); return; }
+    btn.disabled = true; msg.textContent = '';
+    fetch('/api/subscribe', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: f.name.value, email: f.email.value, phone: f.phone.value, website: f.website.value, lang: lang })
+    }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+      .then(function(res){
+        if (res.ok) { signupForm.reset(); msg.textContent = SIGNUP_MSG[lang].ok; }
+        else { msg.textContent = res.d.error || SIGNUP_MSG[lang].conn; }
+      })
+      .catch(function(){ msg.textContent = SIGNUP_MSG[lang].conn; })
+      .then(function(){ btn.disabled = false; });
   });
 
   // mobile nav toggle

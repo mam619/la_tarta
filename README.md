@@ -4,6 +4,37 @@ Pickup-only ordering: one cake per order, 2 Size S + 2 Size L a day (Wednesday t
 1-hour pickup slots 12:00–20:00 at Rua das Fontaínhas, orders close at 18:00 two days before pickup,
 payment by Stripe, Telegram alerts, confirmation and daily summary emails from Gmail.
 
+## Update: December 2026 (news and offers list)
+
+Run `supabase/migration-5-subscribers.sql` once, **after** migration-4. New files: `unsubscribe.html`,
+`netlify/functions/subscribe.mjs`, `unsubscribe.mjs`. No new environment variables.
+
+- Three ways in, one list (`subscribers`): the "Fica a saber primeiro" form on the home page (source `site`),
+  the optional box on the order page (`order`, added once the order is confirmed) and on the gift card page (`gift`).
+- Each row keeps the date and the exact wording the person agreed to (`consented_at`, `consent_text`), as proof of consent.
+- New sign-ups from the home page get a welcome email with an unsubscribe link.
+- **To send a newsletter:** Table Editor → `marketing_list` → Export to CSV. It has only people still subscribed, with
+  `whatsapp_ok` and a personal `unsubscribe_link` for each.
+- Every email you send must have an unsubscribe link. On WhatsApp, if someone replies STOP, set their `status` to
+  `unsubscribed` in `subscribers`. Never message anyone who is not in `marketing_list`.
+
+## Update: December 2026 (gift cards + marketing consent)
+
+1. **Supabase → SQL Editor:** paste and run `supabase/migration-4-gift-cards.sql` once. Existing orders are kept.
+2. **GitHub:** upload the files from this update (same folders). New: `gift.html`, `gift-confirmed.html`,
+   `netlify/functions/create-gift-checkout.mjs`, `gift-status.mjs`, `gift-check.mjs`.
+3. Nothing to change in Stripe or Netlify: same webhook, same events, same environment variables.
+
+**How it works**
+- `/gift.html`: the buyer picks S or L and 1–5 cakes, pays with Stripe, and gets a code (e.g. `LT-7KQ2-M9XD`) on screen and by email.
+- The code is valid for placing orders for 3 months after purchase (`gift_cards.expires_on`); the pickup day can be later, within `booking_window_days`.
+- On `/order.html` the customer clicks "Tens um gift card?", enters the code, and confirms with no payment.
+  Each order uses one cake (`gift_cards.cakes_used`). Gift orders show as `paid` with total €0 and a `gift_card_id`.
+- Cancelling a gift order: set its status to `cancelled` in the Table Editor and the cake goes back on the card automatically.
+- Refunding a gift card: refund in Stripe, then set the card's status to `refunded` (the code stops working).
+- Extending a card: change `expires_on`. Lost code: look it up in `gift_cards` by `buyer_email`.
+- Marketing consent: `orders.marketing_opt_in` and `gift_cards.marketing_opt_in` (with the date). Only email people where it is `true`, and put an unsubscribe link in every email.
+
 ## Update: November 2026 (La Tarta design, sizes, emails)
 
 1. **Supabase → SQL Editor:** paste and run `supabase/migration-2-per-size.sql` once.
