@@ -298,8 +298,6 @@
   .pickup-address .inline-icon{color:var(--castanho);}
   .pay-note{margin-top:18px; font-size:0.95rem; font-weight:600; color:var(--castanho);}
   .delivery-note{margin-top:14px; font-size:0.9rem; color:var(--muted); font-style:italic;}
-  .gift-link{display:inline-block; margin-top:14px; font-weight:500; color:var(--castanho); text-decoration:none; border-bottom:1px solid var(--castanho); padding-bottom:2px;}
-  .gift-link::after{content:" \2192";}
 
   /* news and offers sign-up */
   .signup{background:var(--azul); display:grid; grid-template-columns:1fr 1.2fr; gap:clamp(28px,5vw,72px); align-items:start;}
@@ -382,7 +380,6 @@
   </a>
   <nav class="site-nav" id="siteNav">
     <a href="#menu" data-i18n="nav_menu">Order</a>
-    <a href="gift.html" data-i18n="nav_gift">Gift cards</a>
     <a href="#delivery" data-i18n="nav_delivery">Delivery</a>
     <a href="#story" data-i18n="nav_story">Story</a>
     <a href="#contact" data-i18n="nav_contact">Contact</a>
@@ -431,7 +428,6 @@
       <div class="menu-cta">
         <a href="order.html" class="btn-primary" id="orderBtn" data-i18n="order_btn">Order La Tarta</a>
         <p class="delivery-note" data-i18n="order_note">Order by 18:00, two days before pickup.</p>
-        <a href="gift.html" class="gift-link" data-i18n="gift_link">Give La Tarta: gift cards for 1 to 5 cakes</a>
       </div>
       </div>
       <img class="menu-photo" src="cheesecake-hero.jpeg" width="1024" height="1536" alt="A slice of La Tarta Basque cheesecake with a dark burnt top on a pale blue plate, a spoonful taken from the creamy centre">
@@ -548,7 +544,7 @@
 
 <script>
   // language switch EN / PT (choice remembered; default follows browser language)
-  var I18N_PT = {"nav_menu": "Encomendar", "hero_cta": "Encomenda já", "nav_delivery": "Levantamento", "nav_story": "História", "nav_contact": "Contactos", "hero_label": "Cheesecake basco, feito em Lisboa", "hero_sub": "Jantar de grupo esta semana?<br>Encomenda já a tua La Tarta.", "scroll": "DESLIZA", "menu_h": "O cheesecake", "menu_lead": "Uma só receita, bem feita: cozida a alta temperatura e depressa, até o topo ficar bem tostado e o centro cremoso. Contém glúten e lactose.", "size_s": "Tamanho S", "size_s_d": "Cerca de 1,15 kg, para 6 pessoas.", "size_l": "Tamanho L", "size_l_d": "Cerca de 2,3 kg, para 12 pessoas.", "order_btn": "Encomenda La Tarta", "nav_gift": "Gift cards", "news_h": "Fica a saber primeiro", "news_p": "Promoções de vez em quando, datas especiais e novidades da La Tarta. Poucas mensagens por ano, sem spam.", "news_name": "Nome <em>(opcional)</em>", "news_phone": "Telemóvel <em>(opcional, para receberes também por WhatsApp)</em>", "news_btn": "Quero receber", "news_small": "Podes cancelar a qualquer momento. Vê a nossa <a href=\"privacidade.html\">Política de Privacidade</a>.", "gift_link": "Oferece La Tarta: gift cards de 1 a 5 cheesecakes",
+  var I18N_PT = {"nav_menu": "Encomendar", "hero_cta": "Encomenda já", "nav_delivery": "Levantamento", "nav_story": "História", "nav_contact": "Contactos", "hero_label": "Cheesecake basco, feito em Lisboa", "hero_sub": "Jantar de grupo esta semana?<br>Encomenda já a tua La Tarta.", "scroll": "DESLIZA", "menu_h": "O cheesecake", "menu_lead": "Uma só receita, bem feita: cozida a alta temperatura e depressa, até o topo ficar bem tostado e o centro cremoso. Contém glúten e lactose.", "size_s": "Tamanho S", "size_s_d": "Cerca de 1,15 kg, para 6 pessoas.", "size_l": "Tamanho L", "size_l_d": "Cerca de 2,3 kg, para 12 pessoas.", "order_btn": "Encomenda La Tarta", "news_h": "Fica a saber primeiro", "news_p": "Promoções de vez em quando, datas especiais e novidades da La Tarta. Poucas mensagens por ano, sem spam.", "news_name": "Nome <em>(opcional)</em>", "news_phone": "Telemóvel <em>(opcional, para receberes também por WhatsApp)</em>", "news_btn": "Quero receber", "news_small": "Podes cancelar a qualquer momento. Vê a nossa <a href=\"privacidade.html\">Política de Privacidade</a>.",
  "order_note": "Encomenda até às 18:00, dois dias antes do levantamento.", "ig_caption": "<strong>latarta_lisboa</strong> Nunca mais chegues de mãos a abanar. Encomenda já a tua La Tarta.", "del_h": "Como receber", "pickup_h": "Levantamento em Alcântara", "pickup_p": "Num intervalo de uma hora escolhido na encomenda.", "rest_h": "Resto de Lisboa", "rest_p": "Entregas em breve.", "story_h": "De San Sebastián a Lisboa", "story_p1": "O cheesecake basco nasceu no La Viña, um pequeno bar na parte antiga de San Sebastián, na costa basca de Espanha, uma cidade abraçada pela La Concha, a baía em forma de concha.", "story_p2": "Sem base, sem banho-maria, sem contenção: a forma entra no forno bem quente e sai escura, estalada por cima e mal firme no meio. A La Tarta faz esse mesmo cheesecake em Lisboa, em pequenas quantidades, para quem quer o verdadeiro.", "contact_h": "Fala connosco", "contact_p": "Segue-nos no Instagram ou fala connosco por WhatsApp se tiveres alguma dúvida.", "f_terms": "Termos e informação legal", "f_privacy": "Privacidade", "f_complaints": "Livro de Reclamações", "copy": "© 2026 La Tarta. Cheesecake basco, feito em Lisboa."};
   var LANG_KEY = 'latarta_lang';
   var i18nEls = document.querySelectorAll('[data-i18n]');

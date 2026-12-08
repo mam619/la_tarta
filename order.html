@@ -134,16 +134,6 @@
   .agree input{width:18px; height:18px; margin:2px 0 0; accent-color:var(--amarelo); flex-shrink:0;}
   .agree a{color:var(--sum-ink);}
   .agree.optional{margin-top:12px;}
-  .gift{margin-top:20px; border-top:1px solid rgba(254,237,167,0.35); padding-top:16px;}
-  .gift-toggle{background:none; border:0; padding:0; color:var(--sum-ink); text-decoration:underline; cursor:pointer; font-size:0.95rem;}
-  .gift-row{display:flex; gap:8px; margin-top:10px;}
-  .gift-row input{flex:1; min-width:0; font:inherit; text-transform:uppercase; letter-spacing:1px; color:var(--castanho); background:var(--creme); border:2px solid var(--amarelo); border-radius:0; padding:9px 10px;}
-  .gift-row button{border:2px solid var(--amarelo); background:transparent; color:var(--amarelo); padding:0 14px; cursor:pointer; font-weight:600;}
-  .gift-row button:hover{background:var(--amarelo); color:var(--castanho);}
-  .gift-msg{font-size:0.9rem; margin:8px 0 0; color:var(--sum-soft);}
-  .gift-on{font-size:0.95rem; margin:0;}
-  .gift-on strong{font-family:'Archivo',Arial,sans-serif; letter-spacing:1px;}
-  .cake:disabled{opacity:0.35; cursor:not-allowed;}
 </style>
 </head>
 <body>
@@ -209,17 +199,6 @@
         <dt data-t="dt_where">Where</dt><dd>Rua das Fontaínhas, 24, Alcântara</dd>
       </dl>
       <div class="total"><span data-t="total">Total</span><strong id="sumTotal">€0</strong></div>
-      <div class="gift" id="giftBox">
-        <button type="button" class="gift-toggle" id="giftToggle" data-t="gift_toggle">Have a gift card?</button>
-        <div id="giftForm" hidden>
-          <div class="gift-row"><input id="giftCode" placeholder="LT-XXXX-XXXX" maxlength="14" autocomplete="off" aria-label="Gift card code"><button type="button" id="giftApply" data-t="gift_apply">Apply</button></div>
-        </div>
-        <div id="giftOn" hidden>
-          <p class="gift-on" id="giftOnText"></p>
-          <button type="button" class="gift-toggle" id="giftRemove" data-t="gift_remove">Remove</button>
-        </div>
-        <p class="gift-msg" id="giftMsg" role="status"></p>
-      </div>
       <label class="agree"><input type="checkbox" id="agree"> <span data-t="agree">I have read and accept the <a href="termos.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacidade.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
       <label class="agree optional"><input type="checkbox" id="marketing"> <span data-t="marketing">I'd like to receive La Tarta news and offers by email and WhatsApp (optional).</span></label>
       <button class="pay" id="payBtn" disabled>Pay</button>
@@ -256,11 +235,6 @@
       err_load: 'Could not load the order form. Reload the page.',
       sizeName: (p) => p.name, sizeDesc: (p) => p.description || '',
       marketing: "I'd like to receive La Tarta news and offers by email and WhatsApp (optional).",
-      gift_toggle: 'Have a gift card?', gift_apply: 'Apply', gift_remove: 'Remove gift card',
-      gift_checking: 'Checking…', gift_invalid: 'This code is not valid. Check it and try again.',
-      gift_expired: (d) => `This gift card expired on ${d}.`, gift_used: 'All the cakes on this gift card have been ordered.',
-      gift_on: (g) => `Gift card <strong>${g.code}</strong>: Size ${g.size}, ${g.remaining === 1 ? '1 cake' : g.remaining + ' cakes'} left. Order by ${g.expiresText}.`,
-      gift_total: 'Gift card', confirm: 'Confirm order', small_gift: 'No payment needed: this cake comes off your gift card.',
     },
     pt: {
       back: 'Voltar ao site', h1: 'Encomenda La Tarta',
@@ -285,11 +259,6 @@
       sizeName: (p) => ({ S: 'Tamanho S', L: 'Tamanho L' }[p.code] || p.name),
       sizeDesc: (p) => ({ S: 'Cerca de 1,15 kg, para 6 pessoas.', L: 'Cerca de 2,3 kg, para 12 pessoas.' }[p.code] || p.description || ''),
       marketing: 'Quero receber novidades e promoções da La Tarta por email e WhatsApp (opcional).',
-      gift_toggle: 'Tens um gift card?', gift_apply: 'Aplicar', gift_remove: 'Remover gift card',
-      gift_checking: 'A verificar…', gift_invalid: 'Este código não é válido. Verifica e tenta de novo.',
-      gift_expired: (d) => `Este gift card expirou a ${d}.`, gift_used: 'Todos os cheesecakes deste gift card já foram encomendados.',
-      gift_on: (g) => `Gift card <strong>${g.code}</strong>: Tamanho ${g.size}, ${g.remaining === 1 ? 'resta 1 cheesecake' : 'restam ' + g.remaining + ' cheesecakes'}. Encomenda até ${g.expiresText}.`,
-      gift_total: 'Gift card', confirm: 'Confirmar encomenda', small_gift: 'Sem pagamento: este cheesecake sai do teu gift card.',
     },
   };
   const LANG_KEY = 'latarta_lang';
@@ -297,7 +266,7 @@
   try { lang = localStorage.getItem(LANG_KEY) || ((navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en'); } catch (e) {}
   if (!T[lang]) lang = 'en';
   const t = (k) => T[lang][k];
-  const state = { rules: null, products: [], days: [], size: null, date: null, slot: null, busy: false, gift: null };
+  const state = { rules: null, products: [], days: [], size: null, date: null, slot: null, busy: false };
   const $ = (id) => document.getElementById(id);
 
   const euros = (c) => '€' + (c / 100).toFixed(2).replace('.00', '');
@@ -305,8 +274,7 @@
   const fmt = (iso, opts) => new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { ...opts, timeZone: 'UTC' }).format(asDate(iso));
   const slotText = (h) => `${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`;
   const product = () => state.products.find((p) => p.code === state.size);
-  const totalCents = () => (state.gift ? 0 : product() ? product().price_cents : 0);
-  const dateShort = (iso) => iso.split('-').reverse().join('/');
+  const totalCents = () => (product() ? product().price_cents : 0);
   const items = () => Object.fromEntries(state.products.map((p) => [p.code, p.code === state.size ? 1 : 0]));
   const dayInfo = (iso) => state.days.find((d) => d.date === iso);
 
@@ -353,14 +321,13 @@
       card.className = 'cake';
       card.setAttribute('role', 'radio');
       card.setAttribute('aria-checked', String(state.size === p.code));
-      card.disabled = !!(state.gift && state.gift.size !== p.code);
       card.innerHTML = `
         <svg class="mark" viewBox="0 0 1096 1096" aria-hidden="true"><circle cx="548" cy="548" r="500"/><path d="M551 387 L425 684 Q548 736 672 686 Z"/></svg>
         <div><h3></h3><p></p></div>
         <div class="cake-foot"><div class="price"></div></div>`;
       card.querySelector('h3').textContent = t('sizeName')(p);
       card.querySelector('p').textContent = t('sizeDesc')(p);
-      card.querySelector('.price').textContent = state.gift && state.gift.size === p.code ? t('gift_total') : euros(p.price_cents);
+      card.querySelector('.price').textContent = euros(p.price_cents);
       card.addEventListener('click', () => {
         state.size = p.code;
         if (state.date && !fits(dayInfo(state.date))) { state.date = null; state.slot = null; }
@@ -458,44 +425,7 @@
     const missing = missingStep();
     $('missing').textContent = missing;
     $('payBtn').disabled = !!missing || state.busy;
-    $('payBtn').textContent = state.busy ? t('opening') : state.gift ? t('confirm') : t('pay')(total);
-    document.querySelector('.small').innerHTML = state.gift ? t('small_gift') : t('small');
-    renderGift();
-  }
-
-  function renderGift() {
-    const g = state.gift;
-    $('giftOn').hidden = !g;
-    $('giftToggle').hidden = !!g;
-    if (g) {
-      $('giftForm').hidden = true;
-      $('giftOnText').innerHTML = t('gift_on')({ ...g, expiresText: dateShort(g.expires) });
-    }
-  }
-
-  async function applyGift(raw) {
-    const code = (raw || '').trim();
-    if (!code) return;
-    $('giftMsg').textContent = t('gift_checking');
-    try {
-      const res = await fetch('/api/gift-check', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
-      });
-      const g = await res.json();
-      if (!res.ok) throw new Error(g.error);
-      if (g.status === 'active') {
-        state.gift = g;
-        state.size = g.size;
-        if (state.date && !fits(dayInfo(state.date))) { state.date = null; state.slot = null; }
-        $('giftMsg').textContent = '';
-        render();
-      } else {
-        $('giftMsg').textContent = g.status === 'expired' ? t('gift_expired')(dateShort(g.expires))
-          : g.status === 'used' ? t('gift_used') : t('gift_invalid');
-      }
-    } catch {
-      $('giftMsg').textContent = t('err_conn');
-    }
+    $('payBtn').textContent = state.busy ? t('opening') : t('pay')(total);
   }
 
   function render() {
@@ -507,10 +437,6 @@
 
   ['name', 'email', 'phone', 'nif', 'notes'].forEach((id) => $(id).addEventListener('input', renderSummary));
   $('agree').addEventListener('change', renderSummary);
-  $('giftToggle').addEventListener('click', () => { $('giftForm').hidden = !$('giftForm').hidden; if (!$('giftForm').hidden) $('giftCode').focus(); });
-  $('giftApply').addEventListener('click', () => applyGift($('giftCode').value));
-  $('giftCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyGift($('giftCode').value); } });
-  $('giftRemove').addEventListener('click', () => { state.gift = null; $('giftCode').value = ''; $('giftMsg').textContent = ''; render(); });
   document.querySelectorAll('#langSwitch button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.set)));
   applyStatic();
 
@@ -526,13 +452,11 @@
           name: $('name').value, email: $('email').value, phone: $('phone').value,
           nif: $('nif').value, notes: $('notes').value, lang,
           marketing: $('marketing').checked,
-          giftCode: state.gift ? state.gift.code : undefined,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         showError(data.error || t('err_generic'));
-        if (data.code && data.code.startsWith('GIFT_')) { state.gift = null; render(); }
         if (data.code === 'NOT_ENOUGH_CAPACITY' || data.code === 'DAY_CLOSED') {
           state.date = null; state.slot = null;
           await loadAvailability();
@@ -558,11 +482,7 @@
         body: JSON.stringify({ orderId: cancelled }),
       }).catch(() => {});
     }
-    const giftParam = params.get('gift');
-    try {
-      await loadAvailability();
-      if (giftParam) { $('giftForm').hidden = false; $('giftCode').value = giftParam; await applyGift(giftParam); }
-    }
+    try { await loadAvailability(); }
     catch (e) {
       $('calendar').innerHTML = '';
       $('cakes').innerHTML = `<p class="notice error">${t('err_load')}</p>`;

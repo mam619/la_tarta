@@ -89,14 +89,7 @@ export const markPaid = async (orderId, sessionId) => {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null; // already paid, nothing to do
-  await notifyPaid(data);
-  return data;
-};
 
-// Telegram alert + customer email for a confirmed order (paid by Stripe or with a gift card).
-// `gift` = { code, remaining, expires_on } when the order used a gift card.
-export const notifyPaid = async (data, gift = null) => {
-  const supabase = db();
   const { data: status } = await supabase.rpc('day_status', { p_day: data.pickup_date });
   const booked = (status || []).map((r) => `${r.code} ${r.taken}/${r.capacity}`).join(', ');
   const over = (status || []).some((r) => r.taken > r.capacity);
@@ -104,9 +97,7 @@ export const notifyPaid = async (data, gift = null) => {
   const alert = telegram(
     [
       `New order: ${dayLabel(data.pickup_date)}, ${slotLabel(data.slot_hour)}`,
-      gift
-        ? `${itemsLabel(data.items)} · gift card ${gift.code} (${gift.remaining} left)`
-        : `${itemsLabel(data.items)} · ${euros(data.total_cents)}`,
+      `${itemsLabel(data.items)} · ${euros(data.total_cents)}`,
       '',
       data.customer_name,
       data.phone,
@@ -120,7 +111,7 @@ export const notifyPaid = async (data, gift = null) => {
     ].filter((line) => line !== null).join('\n'),
   );
 
-  const email = sendConfirmationEmail(data, gift).catch(async (err) => {
+  const email = sendConfirmationEmail(data).catch(async (err) => {
     console.error('Confirmation email failed', err);
     await telegram(`Confirmation email to ${data.email} failed: ${err.message}`);
   });
@@ -129,6 +120,7 @@ export const notifyPaid = async (data, gift = null) => {
       .catch((err) => console.error('addSubscriber failed', err))
     : null;
   await Promise.allSettled([alert, email, list]);
+  return data;
 };
 
 // ---- Customer confirmation email (sent from Gmail) ----
@@ -143,9 +135,6 @@ export const dayLabelIn = (isoDay, lang) => {
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
 
-// 2027-03-05 -> 05/03/2027
-export const dateShort = (isoDay) => String(isoDay).split('-').reverse().join('/');
-
 // One language per email: the order's `lang` ('pt' or 'en'), Portuguese if it isn't set.
 const EMAIL_TEXT = {
   pt: {
@@ -158,10 +147,6 @@ const EMAIL_TEXT = {
     pickup: 'Levantamento', address: 'Morada', cake: 'Cheesecake', paid: 'Pago', note: 'A tua nota',
     change: 'Precisas de alterar alguma coisa? Responde a este email.',
     imgAlt: 'Uma fatia de cheesecake basco La Tarta',
-    giftPaid: (g) => `Gift card ${g.code}`,
-    giftLeft: (g) => (g.remaining === 0 ? 'Gift card totalmente usado' : g.remaining === 1 ? 'Resta 1 cheesecake' : `Restam ${g.remaining} cheesecakes`)
-      + (g.remaining > 0 ? ` (encomenda até ${dateShort(g.expires_on)})` : ''),
-    giftLeftLabel: 'No gift card',
     subject: (brand, when) => `A tua encomenda ${brand}: ${when}`,
   },
   en: {
@@ -174,15 +159,11 @@ const EMAIL_TEXT = {
     pickup: 'Pickup', address: 'Address', cake: 'Cake', paid: 'Paid', note: 'Your note',
     change: 'Need to change something? Just reply to this email.',
     imgAlt: 'A slice of La Tarta Basque cheesecake',
-    giftPaid: (g) => `Gift card ${g.code}`,
-    giftLeft: (g) => (g.remaining === 0 ? 'All cakes used' : g.remaining === 1 ? '1 cake left' : `${g.remaining} cakes left`)
-      + (g.remaining > 0 ? ` (order by ${dateShort(g.expires_on)})` : ''),
-    giftLeftLabel: 'On the card',
     subject: (brand, when) => `Your ${brand} order: ${when}`,
   },
 };
 
-export const sendConfirmationEmail = async (order, gift = null) => {
+export const sendConfirmationEmail = async (order) => {
   const user = optionalEnv('GMAIL_USER');
   const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
   if (!user || !pass) {
@@ -198,8 +179,7 @@ export const sendConfirmationEmail = async (order, gift = null) => {
   const firstName = order.customer_name.split(' ')[0];
   const cakes = Object.entries(order.items).filter(([, q]) => q > 0)
     .map(([code, q]) => (q === 1 ? L.size(code) : `${q}× ${L.size(code)}`)).join(', ');
-  const total = gift ? L.giftPaid(gift) : euros(order.total_cents);
-  const left = gift ? L.giftLeft(gift) : null;
+  const total = euros(order.total_cents);
 
   const text = [
     L.hi(firstName),
@@ -210,7 +190,6 @@ export const sendConfirmationEmail = async (order, gift = null) => {
     `${L.address}: ${address}`,
     `${L.cake}: ${cakes}`,
     `${L.paid}: ${total}`,
-    left ? `${L.giftLeftLabel}: ${left}` : null,
     order.notes ? `${L.note}: ${order.notes}` : null,
     '',
     L.change,
@@ -262,7 +241,6 @@ export const sendConfirmationEmail = async (order, gift = null) => {
         ${row(L.address, address)}
         ${row(L.cake, cakes)}
         ${row(L.paid, total)}
-        ${left ? row(L.giftLeftLabel, left) : ''}
         ${order.notes ? row(L.note, order.notes) : ''}
       </table>
       <p class="lt-muted" style="font-size:16px;color:#8A6A55;margin:26px 0 8px">${L.change}</p>
@@ -296,148 +274,9 @@ export const emailOwner = async (subject, text) => {
   await transporter.sendMail({ from: `"${optionalEnv('BRAND_NAME', 'La Tarta')} orders" <${user}>`, to: user, subject, text });
 };
 
-
-// ---- Gift cards ----
-// Codes like LT-7KQ2-M9XD: no 0/O, 1/I/L, so they are easy to read and type
-const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-export const makeGiftCode = () => {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  const chars = Array.from(bytes, (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
-  return `LT-${chars.slice(0, 4)}-${chars.slice(4)}`;
-};
-// Accepts "lt7kq2m9xd", "LT-7KQ2 M9XD", "7KQ2-M9XD"...
-export const normalizeGiftCode = (raw) => {
-  let c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (c.startsWith('LT')) c = c.slice(2);
-  return c.length === 8 ? `LT-${c.slice(0, 4)}-${c.slice(4)}` : null;
-};
-
-// Called by the Stripe webhook and the gift confirmation page. Safe to call twice.
-export const activateGiftCard = async (giftId, sessionId) => {
-  const supabase = db();
-  const { data, error } = await supabase.rpc('activate_gift_card', { p_id: giftId, p_session: sessionId });
-  if (error) throw error;
-  const card = data?.[0];
-  if (!card) return null; // already active
-
-  const alert = telegram([
-    `New gift card: ${card.cakes_total}× Size ${card.size} · ${euros(card.price_cents)}`,
-    `Code ${card.code}, order by ${dateShort(card.expires_on)}`,
-    '',
-    card.buyer_name,
-    card.buyer_phone,
-    card.buyer_email,
-    card.buyer_nif ? `NIF ${card.buyer_nif}` : null,
-    card.recipient_name ? `For: ${card.recipient_name}` : null,
-    card.marketing_opt_in ? 'Accepts news and offers' : null,
-  ].filter((l) => l !== null).join('\n'));
-  const email = sendGiftCardEmail(card).catch(async (err) => {
-    console.error('Gift card email failed', err);
-    await telegram(`Gift card email to ${card.buyer_email} failed: ${err.message}`);
-  });
-  const list = card.marketing_opt_in
-    ? addSubscriber({ email: card.buyer_email, name: card.buyer_name, phone: card.buyer_phone, lang: card.lang, source: 'gift', whatsapp: true, consentText: CONSENT_TEXT.checkbox[card.lang === 'en' ? 'en' : 'pt'] })
-      .catch((err) => console.error('addSubscriber failed', err))
-    : null;
-  await Promise.allSettled([alert, email, list]);
-  return card;
-};
-
-const GIFT_TEXT = {
-  pt: {
-    subject: (brand) => `O teu gift card ${brand}`,
-    hi: (n) => `Olá ${n},`,
-    intro: 'Obrigada pela compra. Aqui está o gift card, pronto a reencaminhar ou imprimir.',
-    for: (n) => `Para ${n}`,
-    what: (c) => (c.cakes_total === 1 ? `1 cheesecake Tamanho ${c.size}` : `${c.cakes_total} cheesecakes Tamanho ${c.size}`),
-    code: 'Código',
-    until: 'Encomendar até',
-    how: 'Como usar: em latartalisboa.com/order, escolhe o dia e a hora e introduz o código. Um cheesecake por encomenda; o levantamento é na Rua das Fontaínhas, 24, Alcântara.',
-    paid: 'Pago',
-    keep: 'Guarda este email: o código é o gift card.',
-    cta: 'Encomendar com este gift card',
-  },
-  en: {
-    subject: (brand) => `Your ${brand} gift card`,
-    hi: (n) => `Hi ${n},`,
-    intro: 'Thank you for your purchase. Here is the gift card, ready to forward or print.',
-    for: (n) => `For ${n}`,
-    what: (c) => (c.cakes_total === 1 ? `1 Size ${c.size} cheesecake` : `${c.cakes_total} Size ${c.size} cheesecakes`),
-    code: 'Code',
-    until: 'Order by',
-    how: 'How to use it: at latartalisboa.com/order, pick a day and time and enter the code. One cake per order; pickup at Rua das Fontaínhas, 24, Alcântara.',
-    paid: 'Paid',
-    keep: 'Keep this email: the code is the gift card.',
-    cta: 'Order with this gift card',
-  },
-};
-
-export const sendGiftCardEmail = async (card) => {
-  const user = optionalEnv('GMAIL_USER');
-  const pass = optionalEnv('GMAIL_APP_PASSWORD').replace(/\s/g, '');
-  if (!user || !pass) {
-    console.warn('Gmail not configured, skipping gift card email');
-    return;
-  }
-  const L = GIFT_TEXT[card.lang === 'en' ? 'en' : 'pt'];
-  const brand = optionalEnv('BRAND_NAME', 'La Tarta');
-  const site = optionalEnv('SITE_URL', 'https://latartalisboa.com').replace(/\/$/, '');
-  const firstName = card.buyer_name.split(' ')[0];
-  const until = dateShort(card.expires_on);
-
-  const text = [
-    L.hi(firstName), '', L.intro, '',
-    `${brand} gift card`,
-    card.recipient_name ? L.for(card.recipient_name) : null,
-    L.what(card),
-    `${L.code}: ${card.code}`,
-    `${L.until}: ${until}`,
-    card.message ? `"${card.message}"` : null,
-    '', L.how, `${site}/order.html?gift=${card.code}`, '', `${L.paid}: ${euros(card.price_cents)}`, '', L.keep, '', brand,
-  ].filter((l) => l !== null).join('\n');
-
-  const html = `<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="color-scheme" content="light only"></head>
-<body style="margin:0;padding:0;background:#FFFFFF">
-  <div style="background:#FFFFFF;padding:24px 16px 32px;font-family:Arial,Helvetica,sans-serif;color:#6E3A1F">
-    <div style="max-width:600px;margin:0 auto">
-      <p style="font-size:17px;margin:0 0 6px">${escapeHtml(L.hi(firstName))}</p>
-      <p style="font-size:17px;color:#8A6A55;margin:0 0 24px">${L.intro}</p>
-      <table role="presentation" style="width:100%;border-collapse:collapse;background:#FEEDA7;border:2px solid #6E3A1F">
-        <tr><td style="padding:28px 26px">
-          <p style="font-size:13px;letter-spacing:2px;text-transform:uppercase;margin:0 0 6px;color:#6E3A1F">${escapeHtml(brand)} · Gift card</p>
-          ${card.recipient_name ? `<p style="font-size:20px;font-weight:700;margin:0 0 4px;color:#6E3A1F">${escapeHtml(L.for(card.recipient_name))}</p>` : ''}
-          <p style="font-size:30px;font-weight:800;line-height:1.2;margin:0 0 20px;color:#6E3A1F">${escapeHtml(L.what(card))}</p>
-          ${card.message ? `<p style="font-size:17px;font-style:italic;margin:0 0 20px;color:#6E3A1F">“${escapeHtml(card.message)}”</p>` : ''}
-          <p style="font-size:13px;letter-spacing:2px;text-transform:uppercase;margin:0 0 4px;color:#6E3A1F">${L.code}</p>
-          <p style="font-size:30px;font-weight:800;letter-spacing:3px;margin:0 0 16px;color:#6E3A1F;font-family:'Courier New',monospace">${card.code}</p>
-          <p style="font-size:16px;margin:0;color:#6E3A1F">${L.until} <strong>${until}</strong></p>
-        </td></tr>
-      </table>
-      <p style="margin:22px 0 0"><a href="${site}/order.html?gift=${card.code}" style="display:inline-block;background:#6E3A1F;color:#FEEDA7;font-weight:800;font-size:17px;text-decoration:none;padding:14px 26px">${L.cta}</a></p>
-      <p style="font-size:15px;color:#8A6A55;margin:18px 0 8px">${L.how}</p>
-      <p style="font-size:15px;color:#8A6A55;margin:0 0 8px">${L.paid}: ${euros(card.price_cents)}</p>
-      <p style="font-size:15px;color:#8A6A55;margin:0 0 8px">${L.keep}</p>
-      <p style="font-size:15px;color:#8A6A55;margin:0">${escapeHtml(brand)} · <a href="${site}" style="color:#6E3A1F">${site.replace(/^https?:\/\//, '')}</a></p>
-    </div>
-  </div>
-</body></html>`;
-
-  const nodemailer = (await import('nodemailer')).default;
-  const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user, pass } });
-  await transporter.sendMail({
-    from: `"${brand}" <${user}>`,
-    to: card.buyer_email,
-    subject: L.subject(brand),
-    text,
-    html,
-  });
-};
-
-
 // ---- Mailing list (news and offers) ----
 // The exact wording people agree to, stored with each subscriber as proof of consent.
-// Keep these in sync with the text on order.html, gift.html and index.html.
+// Keep these in sync with the text on order.html and index.html.
 export const CONSENT_TEXT = {
   checkbox: {
     pt: 'Quero receber novidades e promoções da La Tarta por email e WhatsApp (opcional).',
