@@ -23,7 +23,7 @@
     --tile-radius:50%; --maxw:1100px;
   }
   *{box-sizing:border-box;}
-  body{margin:0; background:var(--page); color:var(--ink); font-family:'Inter',Arial,sans-serif; font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  body{margin:0; background:var(--page); color:var(--ink); font-family:'Inter',Arial,sans-serif; font-size:16px; line-height:1.6; font-weight:500; -webkit-font-smoothing:antialiased;}
   h1,h2,h3{font-family:'Archivo',Arial,sans-serif; margin:0; line-height:1.1;}
   a{color:inherit;}
   button{font:inherit; color:inherit;}
@@ -128,7 +128,7 @@
   .notice.error{border-color:#A3321A; color:#8A2A12; font-weight:500;}
   .summary .notice.error{color:var(--amarelo); border-color:var(--amarelo);}
   .loading{color:var(--soft); margin-top:22px;}
-  .keeps{font-size:0.95rem; color:var(--ink); margin:16px 0 0;}
+  .keeps{font-size:1rem; margin:18px 0 0; background:var(--castanho); color:var(--amarelo); padding:14px 18px;} .keeps strong{font-weight:700; color:var(--amarelo);}
   .ingredients{font-size:0.78rem; line-height:1.5; color:var(--soft); margin:16px 0 0; max-width:70ch;}
   .ingredients strong{font-weight:600; color:var(--ink);}
   .agree{display:flex; gap:10px; align-items:flex-start; margin-top:20px; font-size:0.9rem; color:var(--sum-ink); cursor:pointer;}
@@ -162,7 +162,7 @@
         <div class="step-head"><span class="step-num">1</span><h2 id="h-cakes" data-t="h_cakes">Choose your size</h2></div>
         <p class="hint" data-t="one_cake">One cake per order.</p>
         <div class="cakes" id="cakes" role="radiogroup" aria-labelledby="h-cakes"><p class="loading" data-t="loading">Loading…</p></div>
-        <p class="keeps" data-t="keeps">Day fully booked? Pick it up 1 or 2 days earlier: it stays perfect in the fridge for up to 3 days.</p>
+        <p class="keeps" data-t="keeps"><strong>Day fully booked?</strong> Pick it up 1 or 2 days earlier: it stays perfect in the fridge for up to 3 days.</p>
         <p class="ingredients" data-t="ingredients"><strong>Ingredients:</strong> cream cheese (milk, cream, lactic cultures, salt), cream (milk), egg, sugar, wheat flour. <strong>Allergens:</strong> milk, egg, gluten (wheat). Keep refrigerated (0–5 °C).</p>
       </section>
 
@@ -219,7 +219,7 @@
       back: 'Back to the site', h1: 'Order La Tarta',
       cancelled: "Payment cancelled. Your cake is no longer held, so pick again whenever you're ready.",
       h_cakes: 'Choose your size', one_cake: 'One cake per order.',
-      keeps: 'Day fully booked? Pick it up 1 or 2 days earlier: it stays perfect in the fridge for up to 3 days.',
+      keeps: '<strong>Day fully booked?</strong> Pick it up 1 or 2 days earlier: it stays perfect in the fridge for up to 3 days.',
       ingredients: '<strong>Ingredients:</strong> cream cheese (milk, cream, lactic cultures, salt), cream (milk), egg, sugar, wheat flour. <strong>Allergens:</strong> milk, egg, gluten (wheat). Keep refrigerated (0–5 °C).',
       h_day: 'Pickup day', h_time: 'Pickup time', pick_day_first: 'Pick a day first.', h_details: 'Your details',
       l_name: 'Name', l_phone: 'Phone', l_nif: 'NIF <span>(optional, for your invoice)</span>', l_notes: 'Note <span>(optional)</span>',
@@ -243,7 +243,7 @@
       back: 'Voltar ao site', h1: 'Encomenda La Tarta',
       cancelled: 'Pagamento cancelado. O teu cheesecake já não está reservado, por isso escolhe de novo quando quiseres.',
       h_cakes: 'Escolhe o tamanho', one_cake: 'Um cheesecake por encomenda.',
-      keeps: 'Dia esgotado? Levanta-a 1 ou 2 dias antes: fica perfeita no frigorífico até 3 dias.',
+      keeps: '<strong>Dia esgotado?</strong> Levanta-a 1 ou 2 dias antes: fica perfeita no frigorífico até 3 dias.',
       ingredients: '<strong>Ingredientes:</strong> preparado de queijo para barrar (leite, nata, fermentos lácteos, sal), natas (leite), ovo, açúcar, farinha de trigo. <strong>Alergénios:</strong> leite, ovo, glúten (trigo). Manter refrigerado (0–5 °C).',
       h_day: 'Dia de levantamento', h_time: 'Hora de levantamento', pick_day_first: 'Escolhe primeiro o dia.', h_details: 'Os teus dados',
       l_name: 'Nome', l_phone: 'Telemóvel', l_nif: 'NIF <span>(opcional, para a fatura)</span>', l_notes: 'Nota <span>(opcional)</span>',
