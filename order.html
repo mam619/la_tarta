@@ -135,6 +135,7 @@
   .agree input{width:18px; height:18px; margin:2px 0 0; accent-color:var(--amarelo); flex-shrink:0;}
   .agree a{color:var(--sum-ink);}
   .agree.optional{margin-top:12px;}
+  #dayHint strong{font-weight:700; color:var(--ink);}
 </style>
 </head>
 <body>
@@ -227,7 +228,7 @@
       agree: 'I have read and accept the <a href="termos.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacidade.html" target="_blank" rel="noopener">Privacy Policy</a>.',
       small: 'Pay securely through Stripe: MB WAY, card or Apple Pay.',
       rules: (h, d) => `Pickup at Rua das Fontaínhas, 24, Alcântara. Order by ${h}:00, ${d === 2 ? 'two' : d} days before pickup.`,
-      day_hint: (sz) => `Days shown in blue have a Size ${sz} available.`, size_first: 'Choose a size first.',
+      day_hint: (sz) => `Days shown in blue have a Size ${sz} available. <strong>Can't find your day? Try Size ${sz === 'S' ? 'L' : 'S'}.</strong>`, size_first: 'Choose a size first.',
       no_days: 'No pickup days are open right now. Check back soon.', loading_days: 'Loading available days…', loading: 'Loading…',
       unavailable: ', unavailable', weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       m_size: 'Choose a size.', m_day: 'Pick a pickup day.', m_time: 'Pick a pickup time.', m_name: 'Add your name.',
@@ -251,7 +252,7 @@
       agree: 'Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.',
       small: 'Pagamento seguro através do Stripe: MB WAY, cartão ou Apple Pay.',
       rules: (h, d) => `Levantamento na Rua das Fontaínhas, 24, Alcântara. Encomenda até às ${h}:00, ${d === 2 ? 'dois' : d} dias antes do levantamento.`,
-      day_hint: (sz) => `Os dias a azul têm Tamanho ${sz} disponível.`, size_first: 'Escolhe primeiro o tamanho.',
+      day_hint: (sz) => `Os dias a azul têm Tamanho ${sz} disponível. <strong>Não encontras o teu dia? Experimenta o Tamanho ${sz === 'S' ? 'L' : 'S'}.</strong>`, size_first: 'Escolhe primeiro o tamanho.',
       no_days: 'De momento não há dias de levantamento disponíveis. Volta a espreitar em breve.', loading_days: 'A carregar os dias disponíveis…', loading: 'A carregar…',
       unavailable: ', indisponível', weekdays: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
       m_size: 'Escolhe o tamanho.', m_day: 'Escolhe o dia de levantamento.', m_time: 'Escolhe a hora de levantamento.', m_name: 'Indica o teu nome.',
@@ -342,7 +343,7 @@
   }
 
   function renderCalendar() {
-    $('dayHint').textContent = state.size ? t('day_hint')(state.size) : t('size_first');
+    $('dayHint').innerHTML = state.size ? t('day_hint')(state.size) : t('size_first');
     const cal = $('calendar');
     cal.innerHTML = '';
     if (!state.days.some((d) => d.open)) {
