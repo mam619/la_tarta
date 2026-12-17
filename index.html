@@ -371,6 +371,24 @@
 .menu-intro .menu-item{background:transparent !important; border:0 !important; padding:0 !important;} .sz-a .menu-item{text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;}
  .sz-a .size-logo{width:62px;height:62px;margin-bottom:12px;} .sz-a .size-logo.big{width:74px;height:74px;}
  .menu-intro .menu-cta{text-align:center !important;} .menu-intro .menu-note{text-align:center;} .menu-intro .sz-a{border:2px solid var(--castanho); padding:24px 14px 20px;}
+
+  /* Bia: lines under "La Tarta" closer together, payment icons under "Encomenda já" bigger */
+  .hero-name{margin-bottom:10px;}
+  .hero-label{margin-bottom:4px;}
+  .hero-sub{margin-top:4px;}
+  .hero-pay:not(.menu-pay){gap:20px; margin-top:18px;}
+  .hero-pay:not(.menu-pay) .pm svg{height:22px;}
+  .hero-pay:not(.menu-pay) .pm.applepay svg{height:32px;}
+  .hero-pay:not(.menu-pay) .pm.txt{font-size:0.95rem;}
+  @media (max-width:600px), (max-height:740px){
+    .hero-name{margin-bottom:8px;}
+    .hero-label{margin-bottom:4px;}
+    .hero-sub{margin-top:4px;}
+    .hero-pay:not(.menu-pay){gap:16px; margin-top:16px;}
+    .hero-pay:not(.menu-pay) .pm svg{height:19px;}
+    .hero-pay:not(.menu-pay) .pm.applepay svg{height:28px;}
+    .hero-pay:not(.menu-pay) .pm.txt{font-size:0.85rem;}
+  }
 </style>
 </head>
 <body>
