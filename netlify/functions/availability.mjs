@@ -22,7 +22,12 @@ export default async () => {
       leadDays: s.lead_days,
     },
     products: products.data,
-    days: days.data.map((d) => ({ date: d.day, remaining: d.remaining, open: d.open })),
+    days: days.data.map((d) => ({
+      date: d.day, remaining: d.remaining, open: d.open,
+      // pickup hours for this date (a date override can change them)
+      slotsStart: d.slots_start ?? s.slots_start_hour,
+      slotsEnd: d.slots_end ?? s.slots_end_hour,
+    })),
   });
 };
 
