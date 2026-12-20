@@ -397,7 +397,12 @@
     wrap.innerHTML = '';
     $('slotHint').hidden = !!state.date;
     if (!state.date) return;
-    for (let h = state.rules.slotsStart; h < state.rules.slotsEnd; h++) {
+    // pickup hours can differ on some dates (e.g. holidays)
+    const day = state.days.find((d) => d.date === state.date) || {};
+    const from = day.slotsStart ?? state.rules.slotsStart;
+    const to = day.slotsEnd ?? state.rules.slotsEnd;
+    if (state.slot !== null && (state.slot < from || state.slot >= to)) state.slot = null;
+    for (let h = from; h < to; h++) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'slot';
