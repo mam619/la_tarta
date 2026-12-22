@@ -123,7 +123,7 @@
       $('when').textContent = `${fmt(o.date)}\n${slot(o.slot)}`;
       $('cakes').textContent = Object.entries(o.items).filter(([, q]) => q > 0)
         .map(([c, q]) => (q === 1 ? t('size')(c) : `${q}× ${t('size')(c)}`)).join(', ');
-      $('total').textContent = euros(o.total);
+      $('total').textContent = o.gift ? 'Gift card' : euros(o.total);
       $('address').textContent = o.pickupAddress || 'Rua das Fontaínhas, 24, 1300-162 Alcântara, Lisboa';
       $('card').hidden = false;
     }

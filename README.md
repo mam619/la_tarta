@@ -4,6 +4,38 @@ Pickup-only ordering: one cake per order, 2 Size S + 2 Size L a day (Wednesday t
 1-hour pickup slots 12:00–20:00 at Rua das Fontaínhas, orders close at 18:00 two days before pickup,
 payment by Stripe, Telegram alerts, confirmation and daily summary emails from Gmail.
 
+### Design do cartão (Bia)
+- O cartão segue o design da Bia (Gift_Card_Tarta.pdf): fundo amarelo, "La Tarta / GIFT CARD", três linhas em Inter e uma caixa com um círculo azul por cheesecake.
+- Os vetores estão em `netlify/lib/card-art.mjs` (PDF e email) e `gift-card.js` (páginas). Se a Bia mudar o design, estes dois ficheiros são gerados a partir do PDF dela.
+- Letra: Inter (tamanho ótico 18), em `fonts/` para as páginas e em `netlify/lib/fonts-inter.mjs` para o PDF. Licença OFL, ver `fonts/README.txt`.
+- Imagens do email: `gift-card-top.png`, `gift-icon.png`, `gift-icon-used.png`.
+
+## Update: December 2026 (gift cards)
+
+1. **Supabase → SQL Editor:** run `supabase/migration-6-gift-cards-v2.sql` once (migration-4 and -5 were already run).
+2. **GitHub:** upload the files of this update with their folders. `package.json` gains `pdf-lib`, `@pdf-lib/fontkit` and
+   `qrcode`: Netlify installs them on the next deploy. New files: `gift.html`, `gift-confirmed.html`, `presente.html`,
+   `gift-icon.png`, `gift-icon-used.png`, `netlify/lib/gift.mjs`, `netlify/lib/fonts-inter.mjs`, `netlify/lib/card-art.mjs`, `gift-card.js`, `fonts/`, `gift-card-top.png`, and functions
+   `create-gift-checkout`, `gift-status`, `gift-check`, `gift-page`, `gift-pdf`, `send-gifts` (runs every 15 minutes).
+3. Nothing to change in Stripe or Netlify variables: same webhook, same events.
+
+**How it works**
+- `/gift.html`: size S or L, 1 to 5 cakes, recipient's name, optional "signed by" and message (200 characters).
+  Delivery "I'll give it" (the buyer gets it now) or "Email it for me" (we email it on the day and hour chosen, 08:00–22:00,
+  up to 60 days ahead). Pay with Stripe.
+- The buyer gets one email: the card, the code, the gift page link, a WhatsApp share button and the PDF (A6, 2 pages,
+  with a QR code). Scheduled cards are emailed by `send-gifts`; the buyer then gets a "delivered" note.
+- The 3 months to order start on the delivery day (`gift_cards.expires_on`). The pickup can be later, within the booking window.
+- Gift page `presente.html?t=<page_token>`: the card with ordered cakes ticked, an order button that fills in the code, the PDF.
+- On `/order.html` the code (or `?gift=CODE`) gives a €0 order; each order uses one cake (`cakes_used`).
+
+**By hand in Supabase (Table Editor → gift_cards)**
+- Change a scheduled sending: edit `send_at` (UTC) or `recipient_email`. Cancel it: set `delivery` to `self` and `sent_at` to now.
+- Cancel a gift order: set the order's `status` to `cancelled`; the cake goes back on the card automatically.
+- Refund a card: refund in Stripe, then set the card's `status` to `refunded` (the code stops working).
+- Extend a card: change `expires_on`. Lost link or code: find it by `buyer_email`; the link is `presente.html?t=<page_token>`.
+- A scheduled email that fails is retried every 15 minutes, up to 5 times, with a Telegram alert each time.
+
 ## Email sending
 
 All emails (order confirmations, the 18:00 summary, welcome emails) go through Resend from `orders@latartalisboa.com`
