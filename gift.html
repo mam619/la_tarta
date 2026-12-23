@@ -185,7 +185,7 @@
   <div class="intro">
     <div>
     <h1 data-t="h1">Give La Tarta</h1>
-    <p data-t="lead">A gift card for 1 to 5 cheesecakes. They order each one whenever they like, within 3 months, and pick it up in Alcântara.</p>
+    <p data-t="lead">A gift card for 1 to 5 cheesecakes. They order each one whenever they like, within 3 months.</p>
     <p class="notice" id="cancelledNotice" data-t="cancelled" hidden>Payment cancelled. Nothing was charged.</p>
     </div>
     <figure class="photo"><img src="cheesecake-hero.jpeg" alt="A slice of La Tarta Basque cheesecake with a dark burnt top on a pale blue plate"></figure>
@@ -267,7 +267,7 @@
   const T = {
     en: {
       back: 'Back to the site', h1: 'Give La Tarta',
-      lead: 'A gift card for 1 to 5 cheesecakes. They order each one whenever they like, within 3 months, and pick it up in Alcântara.',
+      lead: 'A gift card for 1 to 5 cheesecakes. They order each one whenever they like, within 3 months.',
       cancelled: 'Payment cancelled. Nothing was charged.',
       h_size: 'Choose the size', size_hint: 'All the cakes on one card are the same size.',
       h_qty: 'How many cakes', qty_hint: 'From 1 to 5. They order them one at a time.',
@@ -301,7 +301,7 @@
     },
     pt: {
       back: 'Voltar ao site', h1: 'Oferece La Tarta',
-      lead: 'Um gift card de 1 a 5 cheesecakes. Quem recebe encomenda cada um quando quiser, no prazo de 3 meses, e levanta em Alcântara.',
+      lead: 'Um gift card de 1 a 5 cheesecakes. Quem recebe encomenda cada um quando quiser, no prazo de 3 meses.',
       cancelled: 'Pagamento cancelado. Não foi cobrado nada.',
       h_size: 'Escolhe o tamanho', size_hint: 'Todos os cheesecakes do mesmo cartão são do mesmo tamanho.',
       h_qty: 'Quantos cheesecakes', qty_hint: 'De 1 a 5. Quem recebe encomenda-os um de cada vez.',
@@ -416,8 +416,8 @@
   function renderPreview() {
     const start = state.delivery === 'email' && sendWhenOk() ? $('sendDate').value : today;
     window.LaTartaCard.render($('preview'), {
-      lang, n: state.qty, size: state.size || '?', recipient: $('recipient').value.trim() || '…',
-      until: dmy(plus3Months(start)), code: 'LT-XXXX-XXXX',
+      lang, n: state.qty, size: state.size || 'S/L', recipient: $('recipient').value.trim() || (lang === 'en' ? 'Name' : 'Nome'),
+      until: dmy(plus3Months(start)), code: lang === 'en' ? 'GIFT CARD CODE' : 'CÓDIGO DO GIFT CARD',
     });
   }
 
