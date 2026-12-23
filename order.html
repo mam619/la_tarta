@@ -141,6 +141,7 @@
   .gift-row button{border:2px solid var(--amarelo); background:transparent; color:var(--amarelo); padding:0 14px; cursor:pointer; font:inherit; font-weight:600;}
   .gift-row button:hover{background:var(--amarelo); color:var(--castanho);}
   .gift-msg{font-size:0.9rem; margin:8px 0 0; color:var(--sum-soft);}
+  .gift-msg.bad{color:var(--sum-ink); font-weight:600; border-left:3px solid #E8826B; padding-left:10px;}
   .gift-on{font-size:0.95rem; margin:0 0 6px;}
   .gift-on strong{font-family:'Archivo',Arial,sans-serif; letter-spacing:1px;}
   .cake:disabled{opacity:0.35; cursor:not-allowed;}
@@ -261,7 +262,7 @@
       sizeName: (p) => p.name, sizeDesc: (p) => p.description || '',
       gift_toggle: 'Have a gift card?', gift_apply: 'Apply', gift_remove: 'Remove gift card',
       gift_checking: 'Checking…', gift_invalid: 'This code is not valid. Check it and try again.',
-      gift_expired: (d) => `This gift card expired on ${d}.`, gift_used: 'All the cakes on this gift card have been ordered.',
+      gift_expired: (d) => `This gift card expired on ${d}.`, gift_used: 'All the cakes on this gift card have been ordered.', gift_clear: 'To pay for a cake instead, clear the code.',
       gift_on: (g) => `Gift card <strong>${g.code}</strong>: Size ${g.size}, ${g.remaining === 1 ? '1 cake' : g.remaining + ' cakes'} left. Order by ${g.expiresText}.`,
       gift_total: 'Gift card', confirm: 'Confirm order', small_gift: 'Nothing to pay: this cake comes off your gift card.',
       marketing: "I'd like to receive La Tarta news and offers by email and WhatsApp (optional).",
@@ -292,7 +293,7 @@
       marketing: 'Quero receber novidades e promoções da La Tarta por email e WhatsApp (opcional).',
       gift_toggle: 'Tens um gift card?', gift_apply: 'Aplicar', gift_remove: 'Remover gift card',
       gift_checking: 'A verificar…', gift_invalid: 'Este código não é válido. Verifica e tenta de novo.',
-      gift_expired: (d) => `Este gift card expirou a ${d}.`, gift_used: 'Todos os cheesecakes deste gift card já foram encomendados.',
+      gift_expired: (d) => `Este gift card expirou a ${d}.`, gift_used: 'Todos os cheesecakes deste gift card já foram encomendados.', gift_clear: 'Para pagares um cheesecake, apaga o código.',
       gift_on: (g) => `Gift card <strong>${g.code}</strong>: Tamanho ${g.size}, ${g.remaining === 1 ? 'resta 1 cheesecake' : 'restam ' + g.remaining + ' cheesecakes'}. Encomenda até ${g.expiresText}.`,
       gift_total: 'Gift card', confirm: 'Confirmar encomenda', small_gift: 'Sem pagamento: este cheesecake sai do teu gift card.',
     },
@@ -302,7 +303,7 @@
   try { lang = localStorage.getItem(LANG_KEY) || ((navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en'); } catch (e) {}
   if (!T[lang]) lang = 'en';
   const t = (k) => T[lang][k];
-  const state = { rules: null, products: [], days: [], size: null, date: null, slot: null, busy: false, gift: null };
+  const state = { rules: null, products: [], days: [], size: null, date: null, slot: null, busy: false, gift: null, giftError: '' };
   const $ = (id) => document.getElementById(id);
 
   const euros = (c) => '€' + (c / 100).toFixed(2).replace('.00', '');
@@ -447,6 +448,7 @@
   }
 
   function missingStep() {
+    if (state.giftError) return state.giftError;
     if (!state.size) return t('m_size');
     if (!state.date) return t('m_day');
     if (state.slot === null) return t('m_time');
@@ -495,11 +497,17 @@
         state.gift = g;
         state.size = g.size;
         if (state.date && !fits(dayInfo(state.date))) { state.date = null; state.slot = null; }
+        state.giftError = '';
         $('giftMsg').textContent = '';
+        $('giftMsg').classList.remove('bad');
         render();
       } else {
-        $('giftMsg').textContent = g.status === 'expired' ? t('gift_expired')(dateShort(g.expires))
-          : g.status === 'used' ? t('gift_used') : t('gift_invalid');
+        state.gift = null;
+        state.giftError = (g.status === 'expired' ? t('gift_expired')(dateShort(g.expires))
+          : g.status === 'used' ? t('gift_used') : t('gift_invalid')) + ' ' + t('gift_clear');
+        $('giftMsg').textContent = state.giftError;
+        $('giftMsg').classList.add('bad');
+        render();
       }
     } catch {
       $('giftMsg').textContent = t('err_conn');
@@ -518,7 +526,9 @@
   $('giftToggle').addEventListener('click', () => { $('giftForm').hidden = !$('giftForm').hidden; if (!$('giftForm').hidden) $('giftCode').focus(); });
   $('giftApply').addEventListener('click', () => applyGift($('giftCode').value));
   $('giftCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyGift($('giftCode').value); } });
-  $('giftRemove').addEventListener('click', () => { state.gift = null; $('giftCode').value = ''; $('giftMsg').textContent = ''; render(); });
+  $('giftRemove').addEventListener('click', () => { state.gift = null; state.giftError = ''; $('giftCode').value = ''; $('giftMsg').textContent = ''; render(); });
+  // Typing a new code (or emptying the box) lifts the block from a rejected one
+  $('giftCode').addEventListener('input', () => { if (state.giftError) { state.giftError = ''; $('giftMsg').textContent = ''; $('giftMsg').classList.remove('bad'); renderSummary(); } });
   document.querySelectorAll('#langSwitch button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.set)));
   applyStatic();
 
@@ -540,7 +550,7 @@
       const data = await res.json();
       if (!res.ok) {
         showError(data.error || t('err_generic'));
-        if (data.code && data.code.startsWith('GIFT_')) { state.gift = null; render(); }
+        if (data.code && data.code.startsWith('GIFT_')) { state.gift = null; state.giftError = (data.error || t('gift_invalid')) + ' ' + t('gift_clear'); $('giftMsg').textContent = state.giftError; $('giftMsg').classList.add('bad'); render(); }
         if (data.code === 'NOT_ENOUGH_CAPACITY' || data.code === 'DAY_CLOSED') {
           state.date = null; state.slot = null;
           await loadAvailability();

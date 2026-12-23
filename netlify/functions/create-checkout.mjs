@@ -118,6 +118,7 @@ export default async (req, context) => {
 
     const session = await stripe().checkout.sessions.create({
       mode: 'payment',
+      adaptive_pricing: { enabled: false }, // always charge in euros (no currency choice)
       line_items: products
         .filter((p) => items[p.code] > 0)
         .map((p) => ({

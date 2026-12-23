@@ -222,7 +222,7 @@
         </div>
         <div class="fields" id="sendFields" hidden>
           <div class="field wide"><label for="recipientEmail" data-t="l_remail">Their email</label><input id="recipientEmail" type="email" maxlength="120" autocomplete="off"></div>
-          <div class="field"><label for="sendDate" data-t="l_date">Day</label><input id="sendDate" type="date"></div>
+          <div class="field"><label for="sendDate" data-t="l_date">Day</label><select id="sendDate"></select></div>
           <div class="field"><label for="sendHour" data-t="l_hour">Hour</label><select id="sendHour"></select></div>
         </div>
         <p class="hint" id="sendHint" data-t="send_hint" hidden>The 3 months to order start on the day it is sent. Want to change or cancel the sending later? Send us a message before then.</p>
@@ -353,7 +353,17 @@
 
   // Day picker: today to 60 days ahead; hours 08:00 to 22:00
   const today = lisbonToday();
-  $('sendDate').min = today; $('sendDate').max = addDays(today, 60);
+  // Days as a list written day/month/year (a date box would follow the phone's settings, often month first)
+  function fillDays() {
+    const keep = $('sendDate').value || today;
+    const wd = lang === 'pt' ? ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    $('sendDate').innerHTML = Array.from({ length: 61 }, (_, i) => {
+      const iso = addDays(today, i);
+      const label = i === 0 ? (lang === 'pt' ? 'Hoje' : 'Today') : i === 1 ? (lang === 'pt' ? 'Amanhã' : 'Tomorrow') : wd[new Date(iso + 'T12:00:00Z').getUTCDay()];
+      return `<option value="${iso}">${label}, ${dmy(iso)}</option>`;
+    }).join('');
+    $('sendDate').value = keep;
+  }
   $('sendHour').innerHTML = Array.from({ length: 15 }, (_, i) => `<option value="${i + 8}">${hh(i + 8)}</option>`).join('');
   $('sendHour').value = '9';
 
@@ -362,6 +372,7 @@
     document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.getAttribute('data-t')); });
     document.querySelectorAll('#langSwitch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === lang)));
     $('how').innerHTML = t('how').map((li) => `<li>${li}</li>`).join('');
+    fillDays();
   }
 
   function renderCakes() {

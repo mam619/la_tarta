@@ -92,6 +92,7 @@ export default async (req) => {
     const origin = new URL(req.url).origin;
     const session = await stripe().checkout.sessions.create({
       mode: 'payment',
+      adaptive_pricing: { enabled: false }, // always charge in euros (no currency choice)
       line_items: [{
         quantity: qty,
         price_data: { currency: 'eur', unit_amount: product.price_cents, product_data: { name: what, description: note } },
